@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
 from database import (
-    init_pushchat_db, 
+    init_pushdm_db, 
     get_tenant_balance, 
     deduct_credit_for_dm,
     list_rules,
@@ -14,13 +14,13 @@ from database import (
     delete_rule
 )
 
-app = FastAPI(title="Pushchat Engine", version="1.0.0")
+app = FastAPI(title="PushDM Engine", version="1.0.0")
 
-VERIFY_TOKEN = os.getenv("META_VERIFY_TOKEN", "pushchat_meta_verify_2026")
+VERIFY_TOKEN = os.getenv("META_VERIFY_TOKEN", "pushdm_meta_verify_2026")
 
 @app.on_event("startup")
 def on_startup():
-    init_pushchat_db()
+    init_pushdm_db()
 
 # Serve static landing page on root /
 @app.get("/")
@@ -47,7 +47,7 @@ def serve_login():
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "pushchat"}
+    return {"status": "ok", "service": "pushdm"}
 
 # API Rules Management
 class RuleCreatePayload(BaseModel):

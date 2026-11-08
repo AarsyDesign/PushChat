@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PushChat - Instagram & Threads Comment-to-DM Automation</title>
+    <title>PushDM - Instagram & Threads Comment-to-DM Automation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -2161,7 +2161,7 @@
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                 </svg>
             </div>
-            <span class="brand-title">PushChat</span>
+            <span class="brand-title">PushDM</span>
         </div>
 
         <div class="sidebar-nav">
@@ -2240,7 +2240,7 @@
         </div>
 
         <div class="sidebar-footer">
-            <div>PushChat Engine v1.0</div>
+            <div>PushDM Engine v1.0</div>
             <div style="color: var(--text-subtle); margin-top: 2px;">Official Meta Graph API</div>
         </div>
     </aside>
@@ -3161,7 +3161,7 @@
 
                             <!-- Bot Automated Private DM Dispatch -->
                             <div class="chat-bubble-wrap outbound">
-                                <div class="chat-sender-label" style="color:var(--text-muted);">PushChat Automation Bot</div>
+                                <div class="chat-sender-label" style="color:var(--text-muted);">PushDM Automation Bot</div>
                                 <div class="chat-bubble-box">
                                     Hello Sarah! Here is the complete step-by-step beef rendang recipe guide you requested:
                                     <div class="chat-link-card">
@@ -3828,7 +3828,7 @@
                         <div class="settings-section-body">
                             <div class="settings-field-row">
                                 <div class="settings-field-label-wrap">
-                                    <span class="settings-field-label">PushChat Secret Key</span>
+                                    <span class="settings-field-label">PushDM Secret Key</span>
                                     <span class="settings-field-desc">Bearer token for server-side API requests (`Authorization: Bearer pc_live_...`).</span>
                                 </div>
                                 <div class="api-token-box">
@@ -3848,8 +3848,8 @@
                                     <span class="settings-field-desc">Unique identifier scoped to your workspace and shared billing balance.</span>
                                 </div>
                                 <div class="api-token-box">
-                                    <input type="text" class="api-token-input" value="tnt_pushchat_official_8829" readonly>
-                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('tnt_pushchat_official_8829', 'Tenant ID copied')">
+                                    <input type="text" class="api-token-input" value="tnt_pushdm_official_8829" readonly>
+                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('tnt_pushdm_official_8829', 'Tenant ID copied')">
                                         Copy
                                     </button>
                                 </div>
@@ -3861,8 +3861,8 @@
                                     <span class="settings-field-desc">Direct REST endpoint for API dispatch & contact lead integration.</span>
                                 </div>
                                 <div class="api-token-box">
-                                    <input type="text" class="api-token-input" value="https://api.pushchat.biz.id/v1" readonly>
-                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('https://api.pushchat.biz.id/v1', 'Base URL copied')">
+                                    <input type="text" class="api-token-input" value="https://api.pushdm.biz.id/v1" readonly>
+                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('https://api.pushdm.biz.id/v1', 'Base URL copied')">
                                         Copy
                                     </button>
                                 </div>
@@ -3894,7 +3894,7 @@
                                     <span class="settings-field-desc">Your external endpoint (n8n, Make, Zapier, Google Cloud, or custom server).</span>
                                 </div>
                                 <div>
-                                    <input type="url" id="webhook-target-url" class="form-control" placeholder="https://api.yourdomain.com/webhooks/pushchat" value="https://n8n.internal.agency.io/webhook/ig-leads">
+                                    <input type="url" id="webhook-target-url" class="form-control" placeholder="https://api.yourdomain.com/webhooks/pushdm" value="https://n8n.internal.agency.io/webhook/ig-leads">
                                     <div class="form-hint">Must accept HTTP POST requests and return HTTP 200 within 4,000ms.</div>
                                 </div>
                             </div>
@@ -3902,7 +3902,7 @@
                             <div class="settings-field-row">
                                 <div class="settings-field-label-wrap">
                                     <span class="settings-field-label">Webhook Signing Secret</span>
-                                    <span class="settings-field-desc">Used to verify payload authenticity via the `X-PushChat-Signature` header.</span>
+                                    <span class="settings-field-desc">Used to verify payload authenticity via the `X-PushDM-Signature` header.</span>
                                 </div>
                                 <div class="api-token-box">
                                     <input type="password" id="webhook-signing-secret" class="api-token-input" value="whsec_99a8f4c21b0e3347da29b4e1" readonly>
@@ -4249,7 +4249,7 @@
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement('a');
             link.setAttribute('href', encodedUri);
-            link.setAttribute('download', 'pushchat_audience_export.csv');
+            link.setAttribute('download', 'pushdm_audience_export.csv');
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -4329,7 +4329,7 @@
 
         // Theme Toggle Logic (Full Light vs Full Dark Monochrome)
         function initTheme() {
-            const savedTheme = localStorage.getItem('pushchat_theme') || 'dark';
+            const savedTheme = localStorage.getItem('pushdm_theme') || 'dark';
             setTheme(savedTheme);
         }
 
@@ -4341,7 +4341,7 @@
 
         function setTheme(theme) {
             document.body.setAttribute('data-theme', theme);
-            localStorage.setItem('pushchat_theme', theme);
+            localStorage.setItem('pushdm_theme', theme);
         }
 
         // Automation Scope & Preset Handlers
@@ -4857,7 +4857,7 @@
                     </button>
                 </div>
                 <h3 class="modal-title">Webhook Stream Diagnostic</h3>
-                <p class="modal-body-text">Simulating real-time ping handshake between PushChat webhook receiver and Meta Graph API edge servers.</p>
+                <p class="modal-body-text">Simulating real-time ping handshake between PushDM webhook receiver and Meta Graph API edge servers.</p>
                 
                 <div class="modal-meta-box">
                     <div class="modal-meta-row">
@@ -4937,7 +4937,7 @@
                     </button>
                 </div>
                 <h3 class="modal-title">Meta Business OAuth Authorization</h3>
-                <p class="modal-body-text">You will be redirected to Facebook Login to grant secure access. PushChat requires these official permissions to automate your workflow:</p>
+                <p class="modal-body-text">You will be redirected to Facebook Login to grant secure access. PushDM requires these official permissions to automate your workflow:</p>
                 
                 <div class="modal-meta-box">
                     <div style="font-weight:600; color:var(--text-main); margin-bottom:4px;">Requested Permissions:</div>
@@ -5067,7 +5067,7 @@
                 <p class="modal-body-text">Sending simulated <code>lead.captured</code> event with HMAC SHA-256 signature to <code>${url}</code>...</p>
                 <div style="background:var(--bg-canvas); border:1px solid var(--border-color); border-radius:6px; padding:12px; font-family:monospace; font-size:0.75rem; color:var(--text-main); margin:12px 0;">
                     HTTP POST ${url}<br>
-                    X-PushChat-Signature: sha256=e3b0c44298fc1c149afbf4c8...<br>
+                    X-PushDM-Signature: sha256=e3b0c44298fc1c149afbf4c8...<br>
                     Content-Type: application/json<br><br>
                     Status: <span style="color:var(--text-main); font-weight:700;">HTTP 200 OK</span> (Latency: 142ms)
                 </div>
@@ -5152,8 +5152,8 @@
 
         function exportAuditLog() {
             const auditData = {
-                workspace: "PushChat Production Official",
-                tenant_id: "tnt_pushchat_official_8829",
+                workspace: "PushDM Production Official",
+                tenant_id: "tnt_pushdm_official_8829",
                 exported_at: new Date().toISOString(),
                 events: [
                     { timestamp: new Date(Date.now() - 3600000).toISOString(), actor: "arsyad@aarsydesign.com", action: "settings.update", details: "Saved webhook endpoint" },
@@ -5165,7 +5165,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'pushchat-security-audit-log.json';
+            a.download = 'pushdm-security-audit-log.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

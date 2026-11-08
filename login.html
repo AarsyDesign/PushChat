@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PushChat • Authentication</title>
+    <title>PushDM • Authentication</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -683,7 +683,7 @@
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                         </svg>
                     </div>
-                    <span class="brand-title">PushChat</span>
+                    <span class="brand-title">PushDM</span>
                 </a>
 
                 <div class="topbar-tools">
@@ -742,7 +742,7 @@
                             <a href="javascript:void(0)" class="field-link" onclick="handleForgot()">Forgot?</a>
                         </div>
                         <div class="field-input-box">
-                            <input type="password" id="input-pass" class="auth-input" placeholder="••••••••••••" required value="pushchat-admin">
+                            <input type="password" id="input-pass" class="auth-input" placeholder="••••••••••••" required value="pushdm-admin">
                             <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
                                 <svg id="eye-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -779,7 +779,7 @@
             </div>
 
             <footer class="auth-footer">
-                <span>PushChat Micro-SaaS Engine</span>
+                <span>PushDM Micro-SaaS Engine</span>
                 <span style="font-family:var(--font-mono);">v1.0.0</span>
             </footer>
         </main>
@@ -901,7 +901,7 @@
                 selectRole(currentRole);
                 document.getElementById('label-pass').textContent = "Kata Sandi";
                 document.getElementById('btn-submit').querySelector('span').textContent = "Masuk";
-                document.getElementById('txt-no-account').textContent = "Belum punya akun?";
+                document.getElementById('txt-no-account').textContent = "Don't have an account?";
                 document.getElementById('link-create').textContent = "Mulai Gratis (1 Akun)";
                 showToast("Bahasa dialihkan ke Bahasa Indonesia");
             } else {
@@ -963,9 +963,9 @@
                 commentUser: "@budi_dev",
                 commentText: "AKSES gan!",
                 botPublicReply: "Cek DM ya kak! Link meluncur",
-                dmBot: "PushChat Bot",
+                dmBot: "PushDM Bot",
                 dmHeading: "Halo Budi! Akses modul siap:",
-                dmUrl: "https://pushchat.biz.id/vibe-2026",
+                dmUrl: "https://pushdm.biz.id/vibe-2026",
                 followStatus: "Follow Gate: VERIFIED ✓",
                 latency: "128ms"
             },
@@ -980,7 +980,7 @@
                 botPublicReply: "Sudah dikirimkan via inbox privat!",
                 dmBot: "Growth Outreach Bot",
                 dmHeading: "Hi Dian! Ini playbook 50 Juta:",
-                dmUrl: "https://pushchat.biz.id/b2b-case",
+                dmUrl: "https://pushdm.biz.id/b2b-case",
                 followStatus: "Follow Gate: VERIFIED ✓",
                 latency: "142ms"
             },
@@ -1100,7 +1100,7 @@
                     `> ${sc.commentUser}: "${typing}▌"`
                 ];
             } else if (simStep === 2) {
-                // Comment Posted & PushChat Webhook Triggered
+                // Comment Posted & PushDM Webhook Triggered
                 stageIndicator.textContent = `Step 3: WEBHOOK DETEKSI "${sc.trigger}"`;
                 lines = [
                     sc.author,
@@ -1126,7 +1126,7 @@
                     '',
                     'Komentar Terbalas Otomatis:',
                     `  ${sc.commentUser}: "${sc.commentText}"`,
-                    `   └─ [PushChat] ${sc.botPublicReply} ✓`,
+                    `   └─ [PushDM] ${sc.botPublicReply} ✓`,
                     '',
                     'STATUS: MENGIRIM PESAN DM...'
                 ];

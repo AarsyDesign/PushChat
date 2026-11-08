@@ -4,9 +4,9 @@ import uuid
 from datetime import datetime, timezone
 
 PUSHNOTIF_DB_PATH = os.getenv("PUSHNOTIF_DB_PATH", "/opt/data/work/pushnotif/pushnotif.db")
-PUSHCHAT_DB_PATH = os.getenv("PUSHCHAT_DB_PATH", "/opt/data/work/pushchat/pushchat.db")
+PUSHCHAT_DB_PATH = os.getenv("PUSHCHAT_DB_PATH", "/opt/data/work/pushchat/pushdm.db")
 
-def init_pushchat_db():
+def init_pushdm_db():
     conn = sqlite3.connect(PUSHCHAT_DB_PATH)
     cursor = conn.cursor()
     
