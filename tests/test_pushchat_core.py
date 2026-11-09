@@ -47,13 +47,13 @@ def setup_databases():
     conn.commit()
     conn.close()
     
-    database.init_pushchat_db()
+    database.init_pushdm_db()
 
 def test_health_check():
     client = TestClient(app)
     response = client.get("/health")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "pushchat"}
+    assert response.json() == {"status": "ok", "service": "pushdm"}
 
 def test_shared_balance_and_deduction():
     client = TestClient(app)
