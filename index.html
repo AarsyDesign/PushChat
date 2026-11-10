@@ -1407,12 +1407,18 @@
         /* Billing & Dynamic QRIS Section Styles */
         .billing-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 16px;
             margin-bottom: 24px;
         }
 
-        @media (max-width: 1080px) {
+        @media (max-width: 1200px) {
+            .billing-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
             .billing-grid {
                 grid-template-columns: 1fr;
             }
@@ -3628,8 +3634,8 @@
                     <div class="billing-card">
                         <div class="billing-plan-header">
                             <span class="plan-badge">Free Tier</span>
-                            <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Starter Free</h3>
-                            <p style="font-size:0.8125rem; color:var(--text-muted); margin:0; line-height:1.4;">Essential comment automation for personal creators and testing.</p>
+                            <h3 style="font-size:1.125rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Starter Free</h3>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">Essential comment automation for personal creators.</p>
                             <div class="plan-price-row">
                                 <span class="plan-price-val">Rp 0</span>
                                 <span class="plan-price-period">/ forever</span>
@@ -3638,11 +3644,11 @@
                         <ul class="plan-feature-list">
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>1 Connected Account</strong> (Instagram or Facebook)</span>
+                                <span><strong>1 Connected Account</strong></span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span>100 Automated DMs / month</span>
+                                <span>100 Automated DMs / mo</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -3652,105 +3658,119 @@
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                                 <span>Standard DM Delivery</span>
                             </li>
-                            <li class="plan-feature-item muted-feature">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                <span>Follow-Gate Verification</span>
-                            </li>
-                            <li class="plan-feature-item muted-feature">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                                <span>Watermark-free Messages</span>
-                            </li>
                         </ul>
-                        <button class="btn btn-secondary" disabled style="width:100%; opacity:0.6; cursor:default; font-size:0.8125rem; padding:10px;">
+                        <button class="btn btn-secondary" disabled style="width:100%; opacity:0.6; cursor:default; font-size:0.75rem; padding:8px;">
                             Active Current Plan
                         </button>
                     </div>
 
-                    <!-- Plan 2: Creator Pro (Featured Upgrade) -->
-                    <div class="billing-card featured-plan">
+                    <!-- Plan 2: Nano Creator -->
+                    <div class="billing-card">
                         <div class="billing-plan-header">
-                            <span class="plan-badge" style="background:var(--bg-canvas); color:var(--text-main); border:1px solid var(--text-main);">Recommended</span>
-                            <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Creator Pro</h3>
-                            <p style="font-size:0.8125rem; color:var(--text-muted); margin:0; line-height:1.4;">Full automation capacity for growing creators and businesses.</p>
+                            <span class="plan-badge">Entry Tier</span>
+                            <h3 style="font-size:1.125rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Nano Creator</h3>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">For early creators, affiliates, and digital starters.</p>
                             <div class="plan-price-row">
-                                <span class="plan-price-val">Rp 49.000</span>
+                                <span class="plan-price-val">Rp 15.000</span>
                                 <span class="plan-price-period">/ 30 days</span>
                             </div>
                         </div>
                         <ul class="plan-feature-list">
-                            <li class="plan-feature-item all-in-header">
+                            <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Includes all Starter Free features, plus:</strong></span>
+                                <span><strong>2 Connected Accounts</strong></span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>3 Connected Accounts</strong> (Instagram, Facebook Page, or Threads)</span>
+                                <span>1,000 Automated DMs / mo</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Unlimited Automated DMs</strong> (No volume caps on comments)</span>
+                                <span>5 Active Trigger Rules</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Follow-Gate Verification</strong> (Deliver link after user follows account)</span>
-                            </li>
-                            <li class="plan-feature-item">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Randomized Reply Delay</strong> (Dynamic intervals to comply with platform limits)</span>
-                            </li>
-                            <li class="plan-feature-item">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Watermark Removal</strong> (100% white-label messaging)</span>
-                            </li>
-                            <li class="plan-feature-item">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Single-Seat Live Inbox</strong> (Owner direct manual reply handover)</span>
+                                <span>Follow-Gate Verification</span>
                             </li>
                         </ul>
-                        <button class="btn btn-primary" onclick="openSubscriptionQRISModal('Creator Pro', 49000)" style="width:100%; font-size:0.8125rem; padding:10px;">
-                            Upgrade via Instant QRIS (Rp 49.000)
+                        <button class="btn btn-secondary" onclick="openSubscriptionQRISModal('Nano Creator', 15000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                            Upgrade (Rp 15.000)
                         </button>
                     </div>
 
-                    <!-- Plan 3: Agency & Brand Scale -->
-                    <div class="billing-card">
+                    <!-- Plan 3: Pro Creator (Featured Upgrade) -->
+                    <div class="billing-card featured-plan">
                         <div class="billing-plan-header">
-                            <span class="plan-badge">Scale & Multi-Brand</span>
-                            <h3 style="font-size:1.25rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Agency Pro</h3>
-                            <p style="font-size:0.8125rem; color:var(--text-muted); margin:0; line-height:1.4;">Multi-account management for digital agencies and marketing teams.</p>
+                            <span class="plan-badge" style="background:var(--bg-canvas); color:var(--text-main); border:1px solid var(--text-main);">Recommended</span>
+                            <h3 style="font-size:1.125rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Pro Creator</h3>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">Full capacity for serious creators and active shops.</p>
                             <div class="plan-price-row">
-                                <span class="plan-price-val">Rp 99.000</span>
+                                <span class="plan-price-val">Rp 39.000</span>
                                 <span class="plan-price-period">/ 30 days</span>
                             </div>
                         </div>
                         <ul class="plan-feature-list">
-                            <li class="plan-feature-item all-in-header">
+                            <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Includes all Creator Pro features, plus:</strong></span>
+                                <span><strong>5 Connected Accounts</strong> (IG, Threads, FB)</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>10 Connected Accounts</strong> (Multi-brand workspace allocation)</span>
+                                <span><strong>Unlimited Automated DMs</strong></span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>5 Team Operator Seats</strong> (Role-based access for customer support)</span>
+                                <span>Unlimited Trigger Rules</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Topbar Multi-Brand Switcher</strong> (Instant context shift across client brands)</span>
+                                <span>Anti-Spam Reply Rotation</span>
                             </li>
                             <li class="plan-feature-item">
                                 <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Google Sheets Integration</strong> (Automated lead export to spreadsheets)</span>
-                            </li>
-                            <li class="plan-feature-item">
-                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                                <span><strong>Client Performance Reports</strong> (Read-only analytics links)</span>
+                                <span>Watermark-free Delivery</span>
                             </li>
                         </ul>
-                        <button class="btn btn-secondary" onclick="openSubscriptionQRISModal('Agency Pro', 99000)" style="width:100%; font-size:0.8125rem; padding:10px;">
-                            Subscribe Agency (Rp 99.000)
+                        <button class="btn btn-primary" onclick="openSubscriptionQRISModal('Pro Creator', 39000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                            Upgrade (Rp 39.000)
+                        </button>
+                    </div>
+
+                    <!-- Plan 4: Agency & Brand Scale -->
+                    <div class="billing-card">
+                        <div class="billing-plan-header">
+                            <span class="plan-badge">Scale & Multi-Brand</span>
+                            <h3 style="font-size:1.125rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Agency & Scale</h3>
+                            <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">Multi-account management for agencies.</p>
+                            <div class="plan-price-row">
+                                <span class="plan-price-val">Rp 75.000</span>
+                                <span class="plan-price-period">/ 30 days</span>
+                            </div>
+                        </div>
+                        <ul class="plan-feature-list">
+                            <li class="plan-feature-item">
+                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span><strong>Up to 15 Social Accounts</strong> (5 brands x 3)</span>
+                            </li>
+                            <li class="plan-feature-item">
+                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span><strong>Unlimited DMs & Comments</strong></span>
+                            </li>
+                            <li class="plan-feature-item">
+                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Multi-operator Team Access</span>
+                            </li>
+                            <li class="plan-feature-item">
+                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Priority Webhook Dispatch</span>
+                            </li>
+                            <li class="plan-feature-item">
+                                <svg class="plan-feature-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                <span>Full Telemetry Reports</span>
+                            </li>
+                        </ul>
+                        <button class="btn btn-secondary" onclick="openSubscriptionQRISModal('Agency & Scale', 75000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                            Subscribe (Rp 75.000)
                         </button>
                     </div>
                 </div>

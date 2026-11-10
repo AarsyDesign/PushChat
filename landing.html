@@ -685,8 +685,8 @@
 
         .pricing-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
             align-items: stretch;
         }
 
@@ -840,6 +840,12 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+        }
+
+        @media (max-width: 1100px) {
+            .pricing-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
 
         @media (max-width: 860px) {
@@ -1175,55 +1181,73 @@ Button: [ Download E-Book ]
             </div>
 
             <div class="pricing-grid">
-                <!-- Free Plan -->
+                <!-- 1. Starter Free -->
                 <div class="pricing-card">
                     <div>
                         <h3 class="plan-name">Starter Free</h3>
-                        <p class="plan-desc">Perfect for testing automation on your first creator profile.</p>
-                        <div class="plan-price">/usr/bin/bash</div>
+                        <p class="plan-desc">For testing comment automation on personal profile.</p>
+                        <div class="plan-price">Rp 0</div>
                         <div class="plan-period">Free forever</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1 Instagram Account</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Up to 100 Auto-DMs / month</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1 Connected Account</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 100 Auto-DMs / month</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Public Comment Auto-Reply</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 30-Second Setup</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 Active Trigger Rules</li>
                         </ul>
                     </div>
                     <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Start Free</a>
                 </div>
 
-                <!-- Pro Creator Plan (Featured) -->
+                <!-- 2. Nano Creator -->
+                <div class="pricing-card">
+                    <div>
+                        <h3 class="plan-name">Nano Creator</h3>
+                        <p class="plan-desc">For early creators, affiliates, and digital product starters.</p>
+                        <div class="plan-price">Rp 15.000</div>
+                        <div class="plan-period">per month (flat)</div>
+                        <ul class="plan-features">
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 Connected Accounts</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1,000 Auto-DMs / month</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 5 Active Trigger Rules</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Follow-Gate Verification</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Zero Contact Tax</li>
+                        </ul>
+                    </div>
+                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Nano Creator</a>
+                </div>
+
+                <!-- 3. Pro Creator (Most Popular) -->
                 <div class="pricing-card popular">
                     <span class="badge-popular">Most Popular</span>
                     <div>
-                        <h3 class="plan-name">Creator Pro</h3>
-                        <p class="plan-desc">For serious creators, affiliates, and digital product sellers.</p>
-                        <div class="plan-price"></div>
-                        <div class="plan-period">per month (Billed flat)</div>
+                        <h3 class="plan-name">Pro Creator</h3>
+                        <p class="plan-desc">For serious creators, active stores, and full automation.</p>
+                        <div class="plan-price">Rp 39.000</div>
+                        <div class="plan-period">per month (flat)</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Unlimited Auto-DMs & Comments</strong></li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Zero Contact Tax (Unlimited Audience)</strong></li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Instagram & Threads Connected</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Follow-Gate Verification</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>5 Connected Accounts</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Unlimited Auto-DMs & Replies</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Trigger Rules</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Anti-Spam Reply Rotation</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Watermark-free Delivery</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-primary" style="width: 100%; justify-content: center;">Get Creator Pro</a>
+                    <a href="/login" class="btn-primary" style="width: 100%; justify-content: center;">Get Pro Creator</a>
                 </div>
 
-                <!-- Agency / Scale Plan -->
+                <!-- 4. Agency & Scale -->
                 <div class="pricing-card">
                     <div>
                         <h3 class="plan-name">Agency & Scale</h3>
-                        <p class="plan-desc">For growth marketing agencies managing multiple client profiles.</p>
-                        <div class="plan-price">9</div>
-                        <div class="plan-period">per month (Billed flat)</div>
+                        <p class="plan-desc">For growth marketing agencies managing multiple brands.</p>
+                        <div class="plan-price">Rp 75.000</div>
+                        <div class="plan-period">per month (flat)</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Up to 10 Social Accounts</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Up to 15 Social Accounts</strong> (5 brands x 3 channels)</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited DMs & Comments</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-operator Team Access</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full Conversion Telemetry</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Priority Webhook Dispatch</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full Conversion Telemetry</li>
                         </ul>
                     </div>
                     <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Agency Plan</a>
