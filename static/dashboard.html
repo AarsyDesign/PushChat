@@ -3911,21 +3911,22 @@
                 const data = await res.json();
                 renderRules(data.rules || []);
                 
-                document.getElementById('stat-active-rules').textContent = (data.rules || []).filter(r => r.is_active === 1).length;
+                const activeEl = document.getElementById('stat-active-rules');
+                if (activeEl) activeEl.textContent = (data.rules || []).filter(r => r.is_active === 1).length;
+                
                 let totalTriggered = 0;
                 (data.rules || []).forEach(r => totalTriggered += (r.total_triggered || 0));
-                document.getElementById('stat-total-dm').textContent = totalTriggered;
+                const totalDmEl = document.getElementById('stat-total-dm');
+                if (totalDmEl) totalDmEl.textContent = totalTriggered;
 
                 const bRes = await fetch(`/api/v1/tenant/${TENANT_ID}/balance`);
-                const bData = await bRes.json();
-                document.getElementById('stat-shared-credits').textContent = (bData.shared_pushnotif_credits || 0).toLocaleString();
+                if (bRes.ok) {
+                    const bData = await bRes.json();
+                    const credEl = document.getElementById('stat-shared-credits');
+                    if (credEl) credEl.textContent = (bData.shared_pushnotif_credits || 0).toLocaleString();
+                }
             } catch (err) {
-                // Interactive fallback demo for static GitHub Pages
-                const demoRules = [];
-                renderRules(demoRules);
-                document.getElementById('stat-active-rules').textContent = "0";
-                document.getElementById('stat-total-dm').textContent = "0";
-                document.getElementById('stat-shared-credits').textContent = "10,000";
+                console.error("Error loading rules:", err);
             }
         }
 
@@ -3991,21 +3992,24 @@
             };
 
             try {
-                await fetch(`/api/v1/rules?tenant_id=${TENANT_ID}`, {
+                const res = await fetch(`/api/v1/rules?tenant_id=${TENANT_ID}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.detail || `Server responded with ${res.status}`);
+                }
+                showToast(`Automation Rule "${payload.rule_name}" successfully deployed!`);
+                document.getElementById('form-rule').reset();
+                selectPostScope('all');
+                updateLivePreview();
+                await loadRules();
             } catch(err) {
-                // Client-side simulated append for static GitHub Pages
-                console.log('Appended rule locally in demo mode:', payload);
+                console.error('Failed to deploy rule:', err);
+                showToast(`Error deploying rule: ${err.message}`, 4000);
             }
-
-            showToast(`Automation Rule "${payload.rule_name}" successfully deployed!`);
-            document.getElementById('form-rule').reset();
-            selectPostScope('all');
-            updateLivePreview();
-            loadRules();
         }
 
         async function toggleRule(ruleId) {
