@@ -4949,9 +4949,17 @@
 
                 <div class="modal-actions-row">
                     <button class="btn btn-secondary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Cancel</button>
-                    <button class="btn btn-primary" onclick="closeModal(); showToast('Redirecting to official Meta Login for Business dialog...');" style="padding:8px 16px; font-size:0.8125rem;">Continue to Meta</button>
+                    <button class="btn btn-primary" onclick="initiateMetaOAuth()" style="padding:8px 16px; font-size:0.8125rem;">Continue to Meta</button>
                 </div>
             `);
+        }
+
+        function initiateMetaOAuth() {
+            closeModal();
+            const state = 'st_' + Math.random().toString(36).substring(2, 12);
+            localStorage.setItem('meta_oauth_state', state);
+            const oauthUrl = `https://www.facebook.com/dialog/oauth?client_id=1393954432560968&config_id=2937216566632622&display=popup&override_default_response_type=true&redirect_uri=https%3A%2F%2Fpushdm.biz.id%2Fauth%2Fcallback&response_type=code&state=${state}&prompt=login`;
+            window.location.href = oauthUrl;
         }
 
         async function deleteRule(ruleId) {

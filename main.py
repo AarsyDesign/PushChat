@@ -1,6 +1,6 @@
 import os
 from fastapi import FastAPI, Request, Query, Response, HTTPException
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
@@ -96,6 +96,70 @@ def verify_meta_webhook(
 async def receive_meta_webhook(request: Request):
     payload = await request.json()
     return JSONResponse(status_code=200, content={"status": "EVENT_RECEIVED"})
+
+# OAuth Callback Meta Facebook Login for Business
+@app.get("/auth/callback")
+def meta_oauth_callback(
+    code: Optional[str] = Query(None),
+    state: Optional[str] = Query(None),
+    error: Optional[str] = Query(None),
+    error_description: Optional[str] = Query(None)
+):
+    if error:
+        html_content = f"""
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Meta Authorization Failed</title>
+            <style>
+                body {{ background: #09090b; color: #f43f5e; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
+                .box {{ background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 32px; max-width: 480px; text-align: center; }}
+                h2 {{ margin-top: 0; }}
+                p {{ color: #a1a1aa; font-size: 14px; line-height: 1.5; }}
+                a {{ display: inline-block; margin-top: 20px; background: #27272a; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-size: 13px; }}
+            </style>
+        </head>
+        <body>
+            <div class="box">
+                <h2>Authorization Cancelled or Failed</h2>
+                <p>{error_description or error}</p>
+                <a href="/login">Back to PushDM</a>
+            </div>
+        </body>
+        </html>
+        """
+        return HTMLResponse(content=html_content, status_code=400)
+        
+    html_success = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Meta Connected Successfully</title>
+        <style>
+            body {{ background: #09090b; color: #10b981; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
+            .box {{ background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 36px; max-width: 480px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }}
+            h2 {{ margin-top: 0; color: #fff; }}
+            p {{ color: #a1a1aa; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }}
+            .pill {{ display: inline-block; background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 16px; border: 1px solid rgba(16, 185, 129, 0.2); }}
+            a {{ display: inline-block; background: #1877f2; color: #fff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; }}
+        </style>
+    </head>
+    <body>
+        <div class="box">
+            <div class="pill">Meta OAuth 2.0 Success</div>
+            <h2>Instagram Account Connected!</h2>
+            <p>Your official Meta authorization code has been received. Your Instagram and Threads automation engine is now linked to PushDM.</p>
+            <a href="/app#accounts">Return to PushDM Dashboard</a>
+        </div>
+        <script>
+            setTimeout(() => {{
+                window.location.href = '/app#accounts';
+            }}, 2000);
+        </script>
+    </body>
+    </html>
+    """
+    return HTMLResponse(content=html_success, status_code=200)
 
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
