@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <!-- Container 100% sama dengan PushNotif -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <!-- Huruf P 100% SAMA PERSIS dengan PushNotif -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M64 76C64 64.9543 72.9543 56 84 56H148C172.301 56 192 75.6995 192 100V120C192 144.301 172.301 164 148 164H104V188C104 199.046 95.0457 208 84 208C72.9543 208 64 199.046 64 188V76ZM104 92V128H142C148.627 128 154 122.627 154 116V104C154 97.3726 148.627 92 142 92H104Z" fill="#FFFFFF"/>
+  <!-- Chat Bubble Badge (Menggantikan Kotak Notif) dengan Stroke Gap 10px persis -->
+  <path d="M 174 44 C 164 44 156 52 156 62 C 156 68 159 73 164 76 V 88 L 176 80 H 202 C 212 80 220 72 220 62 C 220 52 212 44 202 44 Z" 
+        fill="#FFFFFF" 
+        stroke="#111111" 
+        stroke-width="10" 
+        stroke-linejoin="round"/>
+</svg>

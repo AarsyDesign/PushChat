@@ -35,22 +35,22 @@
             --btn-primary-text: #FFFFFF;
             --btn-primary-hover: #27272A;
 
-            /* Phone Mockup Light */
+            /* Phone Mockup Light (Full Light Mode) */
             --phone-outer: #FFFFFF;
-            --phone-screen-bg: #FFFFFF;
-            --phone-header-bg: #FAFAFA;
+            --phone-screen-bg: #FAFAFA;
+            --phone-header-bg: #FFFFFF;
             --phone-header-border: #E4E4E7;
-            --phone-avatar-bg: #27272A;
-            --phone-user-bubble: #18181B;
-            --phone-user-text: #FFFFFF;
-            --phone-bot-bubble: #F4F4F5;
+            --phone-avatar-bg: #E4E4E7;
+            --phone-user-bubble: #F4F4F5;
+            --phone-user-text: #09090B;
+            --phone-bot-bubble: #FFFFFF;
             --phone-bot-text: #09090B;
-            --phone-btn-bg: #FFFFFF;
-            --phone-btn-text: #09090B;
-            --phone-btn-border: #D4D4D8;
+            --phone-btn-bg: #09090B;
+            --phone-btn-text: #FFFFFF;
+            --phone-btn-border: #09090B;
 
             /* Badges & Status */
-            --status-dot: #09090B;
+            --status-dot: #10B981;
             --badge-active-bg: #18181B;
             --badge-active-text: #FFFFFF;
             --badge-active-border: #18181B;
@@ -59,7 +59,8 @@
             --badge-paused-border: #E4E4E7;
         }
 
-        [data-theme="dark"] {
+        [data-theme="dark"],
+        body[data-theme="dark"] {
             /* Full Dark Monochrome (Pure Black & White + Grayscale) */
             --bg-body: #000000;
             --bg-surface: #0A0A0A;
@@ -86,22 +87,22 @@
             --btn-primary-text: #000000;
             --btn-primary-hover: #E5E5E5;
 
-            /* Phone Mockup Dark */
+            /* Phone Mockup Dark (Obsidian Black & Dark Slate) */
             --phone-outer: #0A0A0A;
-            --phone-screen-bg: #000000;
-            --phone-header-bg: #0A0A0A;
-            --phone-header-border: #1F1F1F;
-            --phone-avatar-bg: #FFFFFF;
-            --phone-user-bubble: #FFFFFF;
-            --phone-user-text: #000000;
-            --phone-bot-bubble: #1F1F1F;
-            --phone-bot-text: #FFFFFF;
-            --phone-btn-bg: #141414;
-            --phone-btn-text: #FFFFFF;
-            --phone-btn-border: #333333;
+            --phone-screen-bg: #09090B;
+            --phone-header-bg: #141417;
+            --phone-header-border: #27272A;
+            --phone-avatar-bg: #27272A;
+            --phone-user-bubble: #27272A;
+            --phone-user-text: #F4F4F5;
+            --phone-bot-bubble: #141417;
+            --phone-bot-text: #F4F4F5;
+            --phone-btn-bg: #FFFFFF;
+            --phone-btn-text: #09090B;
+            --phone-btn-border: #FFFFFF;
 
             /* Badges & Status */
-            --status-dot: #FFFFFF;
+            --status-dot: #10B981;
             --badge-active-bg: #FFFFFF;
             --badge-active-text: #000000;
             --badge-active-border: #FFFFFF;
@@ -288,7 +289,7 @@
 
         /* Top Bar */
         .topbar {
-            background: var(--bg-surface);
+            background-color: var(--bg-surface);
             border-bottom: 1px solid var(--border-color);
             height: 60px;
             display: flex;
@@ -298,6 +299,7 @@
             position: sticky;
             top: 0;
             z-index: 20;
+            backdrop-filter: blur(8px);
         }
 
         .topbar-title {
@@ -2101,6 +2103,13 @@
             height: 28px;
             border-radius: 50%;
             background: var(--phone-avatar-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
         }
 
         .phone-username {
@@ -2157,7 +2166,7 @@
         }
     </style>
 </head>
-<body data-theme="dark">
+<body data-theme="light">
 
     <!-- Sidebar Navigation -->
     <aside class="sidebar">
@@ -2277,50 +2286,24 @@
                 <div class="account-selector-wrap" id="account-selector-wrap">
                     <button class="account-selector-btn" id="active-account-btn" onclick="toggleAccountDropdown()">
                         <span class="status-dot"></span>
-                        <span id="active-account-label">@dimsum.brand (Instagram)</span>
+                        <span id="active-account-label">@murojaahdaily.official (Instagram)</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
                     </button>
                     <div class="account-dropdown-menu" id="account-dropdown-menu">
                         <div style="font-size:0.6875rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding:4px 8px 6px; border-bottom:1px solid var(--border-color); margin-bottom:4px;">
-                            Active Agency Workspaces (4 / 10)
+                            Active Workspaces (1 / 10)
                         </div>
-                        <div class="account-dropdown-item active" onclick="switchActiveAccount('@dimsum.brand', 'Instagram', this)">
+                        <div class="account-dropdown-item active" onclick="switchActiveAccount('@murojaahdaily.official', 'Instagram', this)">
                             <div style="display:flex; align-items:center; gap:8px;">
                                 <span class="status-dot"></span>
                                 <div>
-                                    <div style="font-size:0.8125rem; color:var(--text-main);">@dimsum.brand</div>
+                                    <div style="font-size:0.8125rem; color:var(--text-main);">@murojaahdaily.official</div>
                                     <div style="font-size:0.6875rem; color:var(--text-muted);">Instagram Creator</div>
                                 </div>
                             </div>
                             <span style="font-size:0.6875rem; color:var(--text-muted);">Active</span>
                         </div>
-                        <div class="account-dropdown-item" onclick="switchActiveAccount('@fashion.studio', 'Instagram', this)">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="status-dot"></span>
-                                <div>
-                                    <div style="font-size:0.8125rem; color:var(--text-main);">@fashion.studio</div>
-                                    <div style="font-size:0.6875rem; color:var(--text-muted);">Instagram Business</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="account-dropdown-item" onclick="switchActiveAccount('Toko Roti Prima', 'Facebook Page', this)">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="status-dot"></span>
-                                <div>
-                                    <div style="font-size:0.8125rem; color:var(--text-main);">Toko Roti Prima</div>
-                                    <div style="font-size:0.6875rem; color:var(--text-muted);">Facebook Page Bridge</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="account-dropdown-item" onclick="switchActiveAccount('@gadget.zone', 'Threads', this)">
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span class="status-dot"></span>
-                                <div>
-                                    <div style="font-size:0.8125rem; color:var(--text-main);">@gadget.zone</div>
-                                    <div style="font-size:0.6875rem; color:var(--text-muted);">Threads Account</div>
-                                </div>
-                            </div>
-                        </div>
+                        <!-- Add client accounts as you grow -->
                         <div style="border-top:1px solid var(--border-color); margin-top:4px; padding-top:4px;">
                             <a href="#accounts" onclick="navigate('accounts', event); toggleAccountDropdown();" style="display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:0.75rem; color:var(--text-main); text-decoration:none; border-radius:4px;">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
@@ -2353,67 +2336,98 @@
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Total DMs Dispatched</div>
-                        <div class="metric-value" id="stat-total-dm">2,310</div>
+                        <div class="metric-value" id="stat-total-dm">0</div>
                         <div class="metric-sub">100% Delivery Success Rate</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Link Clicks & Conversions</div>
-                        <div class="metric-value">1,842</div>
-                        <div class="metric-sub">79.7% CTR on CTA Buttons</div>
+                        <div class="metric-value">0</div>
+                        <div class="metric-sub">0% CTR on CTA Buttons</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Followers Gained (Gate)</div>
-                        <div class="metric-value">+412</div>
+                        <div class="metric-value">0</div>
                         <div class="metric-sub">Via Smart Follow-Gate Enforcer</div>
+                    </div>
+                </div>
+
+                                <!-- New User Onboarding Checklist -->
+                <div class="card" style="margin-bottom: 24px; border-left: 3px solid var(--text-main);">
+                    <div style="padding: 4px 0 12px 0;">
+                        <h2 style="font-size: 0.9375rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">Getting Started with PushDM</h2>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">Complete these 3 simple steps to launch your first automated comment-to-DM workflow.</div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 8px;">
+                        <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
+                            <div style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">✓</div>
+                            <div>
+                                <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">1. Instagram Connected</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">@murojaahdaily.official is connected via Meta Graph API.</div>
+                            </div>
+                        </div>
+                        <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
+                            <div style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-main); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">2</div>
+                            <div>
+                                <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">2. Create Your First Rule</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Define trigger keywords (e.g. "price", "link") and auto-reply templates.</div>
+                            </div>
+                        </div>
+                        <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
+                            <div style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-subtle); color: var(--text-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">3</div>
+                            <div>
+                                <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">3. Test Live Comment</div>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Comment on your post from any user account to test instant DM delivery.</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Section 1: Weekly Dispatch Performance Chart -->
                 <div class="card" style="margin-bottom: 24px;">
-                    <div class="card-header">
+                                        <div class="card-header">
                         <div>
                             <h2 class="card-title">Daily Dispatch Activity (Last 7 Days)</h2>
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Daily automated DMs triggered from Reels and Post comments</div>
                         </div>
                         <div style="display: flex; gap: 8px;">
-                            <span class="empty-badge">Average: 330 DMs/day</span>
+                            <span class="empty-badge">No dispatch activity yet</span>
                         </div>
                     </div>
 
                     <div class="chart-bars">
                         <div class="chart-col">
-                            <div class="chart-count">240</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 55%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Mon</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">310</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 70%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Tue</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">190</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 42%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Wed</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">480</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 100%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Thu</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">350</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 78%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Fri</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">420</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 92%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Sat</div>
                         </div>
                         <div class="chart-col">
-                            <div class="chart-count">320</div>
-                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 72%;"></div></div>
+                            <div class="chart-count">0</div>
+                            <div class="chart-bar-bg"><div class="chart-bar-fill" style="height: 0%;"></div></div>
                             <div class="chart-day">Sun</div>
                         </div>
                     </div>
@@ -2424,47 +2438,51 @@
                     <!-- Conversion Funnel Report -->
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Comment-to-Click Conversion Funnel</h2>
+                            <div>
+                                <h2 class="card-title">Comment-to-Click Conversion Funnel</h2>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">End-to-end automation telemetry</div>
+                            </div>
+                            <span class="empty-badge">0 total triggers</span>
                         </div>
 
                         <div style="display: flex; flex-direction: column; gap: 16px;">
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:4px;">
                                     <span style="color:var(--text-muted);">1. Inbound Comments Detected</span>
-                                    <strong>2,450</strong>
+                                    <strong>0</strong>
                                 </div>
-                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px;">
-                                    <div style="width:100%; height:100%; background:var(--text-main); border-radius:3px;"></div>
+                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px; overflow:hidden;">
+                                    <div style="width:0%; height:100%; background:var(--text-main); border-radius:3px;"></div>
                                 </div>
                             </div>
 
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:4px;">
                                     <span style="color:var(--text-muted);">2. Direct Messages Dispatched</span>
-                                    <strong>2,310 (94.3%)</strong>
+                                    <strong>0 (0%)</strong>
                                 </div>
-                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px;">
-                                    <div style="width:94.3%; height:100%; background:var(--text-main); border-radius:3px;"></div>
+                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px; overflow:hidden;">
+                                    <div style="width:0%; height:100%; background:var(--text-main); border-radius:3px;"></div>
                                 </div>
                             </div>
 
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:4px;">
                                     <span style="color:var(--text-muted);">3. Destination Link Clicks</span>
-                                    <strong>1,842 (79.7%)</strong>
+                                    <strong>0 (0%)</strong>
                                 </div>
-                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px;">
-                                    <div style="width:79.7%; height:100%; background:var(--text-main); border-radius:3px;"></div>
+                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px; overflow:hidden;">
+                                    <div style="width:0%; height:100%; background:var(--text-main); border-radius:3px;"></div>
                                 </div>
                             </div>
 
                             <div>
                                 <div style="display:flex; justify-content:space-between; font-size:0.8125rem; margin-bottom:4px;">
                                     <span style="color:var(--text-muted);">4. Follow-Gate Unlock Actions</span>
-                                    <strong>412 (17.8%)</strong>
+                                    <strong>0 (0%)</strong>
                                 </div>
-                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px;">
-                                    <div style="width:17.8%; height:100%; background:var(--text-main); border-radius:3px;"></div>
+                                <div style="height:6px; background:var(--bg-surface-subtle); border-radius:3px; overflow:hidden;">
+                                    <div style="width:0%; height:100%; background:var(--text-main); border-radius:3px;"></div>
                                 </div>
                             </div>
                         </div>
@@ -2473,34 +2491,16 @@
                     <!-- Top Performing Automation Campaigns -->
                     <div class="card">
                         <div class="card-header">
-                            <h2 class="card-title">Top Performing Campaigns</h2>
+                            <div>
+                                <h2 class="card-title">Top Performing Campaigns</h2>
+                                <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Highest engagement automation triggers</div>
+                            </div>
+                            <span class="empty-badge">No campaigns launched</span>
                         </div>
 
-                        <div style="overflow-x: auto;">
-                            <table class="rules-table">
-                                <thead>
-                                    <tr>
-                                        <th>Campaign</th>
-                                        <th>Keywords</th>
-                                        <th>DMs</th>
-                                        <th>CTR</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td><strong>Recipe & Guide E-Book</strong></td>
-                                        <td><span class="tag">recipe</span></td>
-                                        <td>1,420</td>
-                                        <td><strong>83.5%</strong></td>
-                                    </tr>
-                                    <tr>
-                                        <td><strong>VIP Store Discount Voucher</strong></td>
-                                        <td><span class="tag">discount</span></td>
-                                        <td>890</td>
-                                        <td><strong>74.2%</strong></td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div style="padding: 36px 16px; text-align: center; color: var(--text-muted);">
+                            <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">No active campaigns running</div>
+                            <div style="font-size: 0.75rem;">Create and deploy automation rules to track campaign click-through rates and DM dispatches.</div>
                         </div>
                     </div>
                 </div>
@@ -2512,7 +2512,7 @@
                             <h2 class="card-title">Recent Automated Inbound & Delivery Log</h2>
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Real-time stream of triggers detected from Meta Graph API webhook</div>
                         </div>
-                        <a href="#history" onclick="navigate('history', event)" class="empty-badge" style="text-decoration:none; cursor:pointer;">View Full Log &rarr;</a>
+                        <span class="empty-badge">0 events</span>
                     </div>
 
                     <div style="overflow-x: auto;">
@@ -2529,36 +2529,10 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td style="color:var(--text-muted);">Just now</td>
-                                    <td>@sarah.foodies</td>
-                                    <td><span class="tag">recipe</span></td>
-                                    <td>Reels #104: Rendang Daging</td>
-                                    <td><span class="badge-active">Delivered</span></td>
-                                    <td style="color:var(--text-muted);">Verified (Following)</td>
-                                </tr>
-                                <tr>
-                                    <td style="color:var(--text-muted);">2 mins ago</td>
-                                    <td>@budi_santoso</td>
-                                    <td><span class="tag">discount</span></td>
-                                    <td>Post #89: Flash Sale Promo</td>
-                                    <td><span class="badge-active">Delivered</span></td>
-                                    <td style="color:var(--text-muted);">Unlocked Link</td>
-                                </tr>
-                                <tr>
-                                    <td style="color:var(--text-muted);">7 mins ago</td>
-                                    <td>@dina_kitchen</td>
-                                    <td><span class="tag">recipe</span></td>
-                                    <td>Reels #104: Rendang Daging</td>
-                                    <td><span class="badge-active">Delivered</span></td>
-                                    <td style="color:var(--text-muted);">Verified (Following)</td>
-                                </tr>
-                                <tr>
-                                    <td style="color:var(--text-muted);">15 mins ago</td>
-                                    <td>@rizky_amalia</td>
-                                    <td><span class="tag">guide</span></td>
-                                    <td>Reels #102: Food Cost Calculator</td>
-                                    <td><span class="badge-active">Delivered</span></td>
-                                    <td style="color:var(--text-muted);">New Follower (+1)</td>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 40px 16px;">
+                                        <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">No inbound webhook triggers received yet</div>
+                                        <div style="font-size: 0.75rem;">When an Instagram user comments on your post, delivery status will stream here automatically.</div>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -2607,7 +2581,7 @@
 
                                     <div class="form-group">
                                         <label class="form-label">Rule / Campaign Name</label>
-                                        <input type="text" id="rule_name" class="form-control" placeholder="e.g. Summer Recipe Guide Reels Promo" required>
+                                        <input type="text" id="rule_name" class="form-control" placeholder="e.g. Welcome DM & Lead Magnet Promo" required>
                                     </div>
 
                                     <div class="form-group">
@@ -2628,7 +2602,7 @@
 
                                     <div class="form-group" style="margin-bottom:0;">
                                         <label class="form-label">Comment Trigger Keywords</label>
-                                        <input type="text" id="trigger_keywords" class="form-control" placeholder="recipe, link, guide, discount, mau" required oninput="updateLivePreview()">
+                                        <input type="text" id="trigger_keywords" class="form-control" placeholder="info, link, akses, promo, ebook" required oninput="updateLivePreview()">
                                         <div class="form-hint">Separate with commas. Matches regardless of uppercase, lowercase, or emojis in user comments.</div>
                                     </div>
                                 </div>
@@ -2682,11 +2656,11 @@
                                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom:14px;">
                                         <div class="form-group" style="margin-bottom:0;">
                                             <label class="form-label">CTA Button Label</label>
-                                            <input type="text" id="button_label" class="form-control" value="Open Download Guide" placeholder="Open Download Guide" oninput="updateLivePreview()">
+                                            <input type="text" id="button_label" class="form-control" value="Access Link" placeholder="Access Link" oninput="updateLivePreview()">
                                         </div>
                                         <div class="form-group" style="margin-bottom:0;">
                                             <label class="form-label">Destination URL</label>
-                                            <input type="url" id="button_url" class="form-control" value="https://mybrand.com/exclusive-guide" placeholder="https://mybrand.com/exclusive-guide" oninput="updateLivePreview()">
+                                            <input type="url" id="button_url" class="form-control" value="https://murojaahdaily.com" placeholder="https://murojaahdaily.com" oninput="updateLivePreview()">
                                         </div>
                                     </div>
 
@@ -2694,7 +2668,7 @@
                                         <label class="checkbox-label" style="align-items:flex-start;">
                                             <input type="checkbox" id="require_follow" checked onchange="updateLivePreview()">
                                             <span style="font-size:0.8125rem; line-height:1.4;">
-                                                <strong>Follow-Gate Enforcer:</strong> Verify if user follows <span style="text-decoration:underline;">@creatorbrand.id</span> before delivering the destination button. If unverified, sends friendly follow request card first.
+                                                <strong>Follow-Gate Enforcer:</strong> Verify if user follows <span style="text-decoration:underline;">@murojaahdaily.official</span> before delivering the destination button. If unverified, sends friendly follow request card first.
                                             </span>
                                         </label>
                                     </div>
@@ -2746,7 +2720,7 @@
                         <div class="card">
                             <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
                                 <h2 class="card-title" style="font-size: 0.875rem;">Live Simulation Preview</h2>
-                                <span class="badge-active" style="font-size:0.6875rem;">Interactive</span>
+                                <span class="badge-paused" style="font-size:0.6875rem;">Interactive</span>
                             </div>
 
                             <!-- Comment Preview Bar -->
@@ -2756,13 +2730,13 @@
                                     <div style="width:20px; height:20px; border-radius:50%; background:var(--border-color); flex-shrink:0;"></div>
                                     <div style="flex:1;">
                                         <span style="font-weight:600;">@prospect_lead: </span>
-                                        <span id="preview-user-comment">recipe</span>
+                                        <span id="preview-user-comment">LINK</span>
                                     </div>
                                 </div>
                                 <div class="comment-badge-preview" style="margin-left:14px; background:var(--bg-surface-subtle); border-left:2px solid var(--text-main);">
                                     <div style="width:20px; height:20px; border-radius:50%; background:var(--text-main); color:var(--bg-body); font-size:10px; display:flex; align-items:center; justify-content:center; font-weight:bold; flex-shrink:0;">P</div>
                                     <div style="flex:1;">
-                                        <span style="font-weight:600;">@creatorbrand.id: </span>
+                                        <span style="font-weight:600;">@murojaahdaily.official: </span>
                                         <span id="preview-public-reply">Check your inbox (DM), link dispatched!</span>
                                     </div>
                                 </div>
@@ -2773,7 +2747,7 @@
                             <div class="phone-mockup">
                                 <div class="phone-screen">
                                     <div class="phone-header">
-                                        <div class="phone-avatar"></div>
+                                        <div class="phone-avatar">P</div>
                                         <div>
                                             <div class="phone-username">creatorbrand.id</div>
                                             <div style="font-size: 0.6875rem; color: var(--text-muted);">Active now • Verified Bot</div>
@@ -2782,17 +2756,17 @@
 
                                     <div class="phone-chat">
                                         <div class="chat-bubble-user" id="preview-user-bubble">
-                                            recipe
+                                            LINK
                                         </div>
                                         <div class="chat-bubble-bot">
                                             <span id="preview-bot-text">Hey there! Here is the exclusive guide you requested:</span>
                                             
                                             <!-- Follow-Gate notice in preview -->
                                             <div id="preview-followgate-notice" style="display:none; background:var(--bg-surface-subtle); border:1px dashed var(--border-color); border-radius:6px; padding:6px 8px; font-size:0.6875rem; color:var(--text-muted); text-align:center;">
-                                                🔒 Follow @creatorbrand.id to unlock link
+                                                🔒 Follow @murojaahdaily.official to unlock link
                                             </div>
 
-                                            <a href="#" id="preview-btn-card" class="preview-btn">Open Guide</a>
+                                            <a href="#" id="preview-btn-card" class="preview-btn">Access Link</a>
                                         </div>
                                     </div>
                                 </div>
@@ -2808,22 +2782,22 @@
                 <div class="metric-grid" style="margin-bottom: 24px;">
                     <div class="metric-card">
                         <div class="metric-label">Total Unique Leads</div>
-                        <div class="metric-value">1,248</div>
+                        <div class="metric-value">0</div>
                         <div class="metric-sub">Responded via comments or DMs</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">Verified Followers</div>
-                        <div class="metric-value">982</div>
-                        <div class="metric-sub">78.6% Follower conversion rate</div>
+                        <div class="metric-value">0</div>
+                        <div class="metric-sub">0% Follower conversion rate</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">New Followers (Gated)</div>
-                        <div class="metric-value">+412</div>
+                        <div class="metric-value">0</div>
                         <div class="metric-sub">Converted directly via Follow-Gate</div>
                     </div>
                     <div class="metric-card">
                         <div class="metric-label">High-Intent Clickers</div>
-                        <div class="metric-value">845</div>
+                        <div class="metric-value">0</div>
                         <div class="metric-sub">Clicked destination URL &ge; 2 times</div>
                     </div>
                 </div>
@@ -2831,10 +2805,10 @@
                 <!-- Audience Toolbar: Filters, Search & Export -->
                 <div class="audience-toolbar">
                     <div class="filter-tabs">
-                        <button class="filter-tab active" onclick="filterAudience('all', this)">All Leads (1,248)</button>
-                        <button class="filter-tab" onclick="filterAudience('new', this)">New Followers (+412)</button>
-                        <button class="filter-tab" onclick="filterAudience('following', this)">Existing Followers (570)</button>
-                        <button class="filter-tab" onclick="filterAudience('unverified', this)">Unverified (266)</button>
+                        <button class="filter-tab active" onclick="filterAudience('all', this)">All Leads (0)</button>
+                        <button class="filter-tab" onclick="filterAudience('new', this)">New Followers (0)</button>
+                        <button class="filter-tab" onclick="filterAudience('following', this)">Existing Followers (0)</button>
+                        <button class="filter-tab" onclick="filterAudience('unverified', this)">Unverified (0)</button>
                     </div>
 
                     <div style="display: flex; gap: 10px; align-items: center;">
@@ -2864,7 +2838,7 @@
                             <h2 class="card-title">Instagram Lead & Follower Directory</h2>
                             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Comprehensive contact database captured from Reels and Post comment automations</div>
                         </div>
-                        <span class="empty-badge" id="audience-count-badge">Showing 7 of 1,248 contacts</span>
+                        <span class="empty-badge" id="audience-count-badge">Showing 0 contacts</span>
                     </div>
 
                     <div style="overflow-x: auto;">
@@ -2879,136 +2853,12 @@
                                     <th>Last Active</th>
                                 </tr>
                             </thead>
-                            <tbody id="audience-tbody">
+                                                        <tbody id="audience-tbody">
                                 <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">SF</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@sarah.foodies</span>
-                                                <span class="user-meta-sub">Reels #104 &bull; Rendang Daging</span>
-                                            </div>
-                                        </div>
+                                    <td colspan="6" style="text-align: center; color: var(--text-muted); padding: 48px 16px;">
+                                        <div style="font-weight: 500; font-size: 0.875rem; color: var(--text-main); margin-bottom: 4px;">No contacts captured yet</div>
+                                        <div style="font-size: 0.75rem;">When users comment on your Instagram posts, their lead profiles and follow status will populate here automatically.</div>
                                     </td>
-                                    <td><span class="tag">recipe</span></td>
-                                    <td><span class="status-pill new-follower">&bull; New Follower</span></td>
-                                    <td>
-                                        <span class="interest-badge">Food & Beverage</span>
-                                        <span class="interest-badge">Recipe E-Book</span>
-                                    </td>
-                                    <td><strong>4 DMs</strong> &bull; 3 Clicks</td>
-                                    <td style="color:var(--text-muted);">Just now</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">BS</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@budi_santoso</span>
-                                                <span class="user-meta-sub">Post #89 &bull; Flash Sale Promo</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">discount</span></td>
-                                    <td><span class="status-pill following">Following</span></td>
-                                    <td>
-                                        <span class="interest-badge">Shopee Voucher</span>
-                                        <span class="interest-badge">VIP Member</span>
-                                    </td>
-                                    <td><strong>2 DMs</strong> &bull; 2 Clicks</td>
-                                    <td style="color:var(--text-muted);">4 mins ago</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">DK</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@dina_kitchen</span>
-                                                <span class="user-meta-sub">Reels #104 &bull; Rendang Daging</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">recipe</span></td>
-                                    <td><span class="status-pill new-follower">&bull; New Follower</span></td>
-                                    <td>
-                                        <span class="interest-badge">Culinary Arts</span>
-                                    </td>
-                                    <td><strong>1 DM</strong> &bull; 1 Click</td>
-                                    <td style="color:var(--text-muted);">18 mins ago</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">RA</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@rizky_amalia</span>
-                                                <span class="user-meta-sub">Reels #102 &bull; Cost Calculator</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">guide</span></td>
-                                    <td><span class="status-pill following">Following</span></td>
-                                    <td>
-                                        <span class="interest-badge">F&B Business</span>
-                                        <span class="interest-badge">Templates</span>
-                                    </td>
-                                    <td><strong>5 DMs</strong> &bull; 4 Clicks</td>
-                                    <td style="color:var(--text-muted);">1 hour ago</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">HB</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@hawksblack.id</span>
-                                                <span class="user-meta-sub">Reels #99 &bull; AI Agent Stack</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">link</span></td>
-                                    <td><span class="status-pill new-follower">&bull; New Follower</span></td>
-                                    <td>
-                                        <span class="interest-badge">AI Technology</span>
-                                        <span class="interest-badge">SaaS Dev</span>
-                                    </td>
-                                    <td><strong>8 DMs</strong> &bull; 6 Clicks</td>
-                                    <td style="color:var(--text-muted);">2 hours ago</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">AN</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@andi_novan</span>
-                                                <span class="user-meta-sub">Post #76 &bull; Catalog Dropship</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">katalog</span></td>
-                                    <td><span class="status-pill" style="color:var(--text-muted);">Unverified</span></td>
-                                    <td>
-                                        <span class="interest-badge">E-Commerce</span>
-                                    </td>
-                                    <td><strong>1 DM</strong> &bull; 0 Click</td>
-                                    <td style="color:var(--text-muted);">5 hours ago</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="user-cell">
-                                            <div class="user-avatar-circle">ML</div>
-                                            <div class="user-info-wrap">
-                                                <span class="user-handle">@malz_creative</span>
-                                                <span class="user-meta-sub">Reels #104 &bull; Rendang Daging</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td><span class="tag">recipe</span></td>
-                                    <td><span class="status-pill following">Following</span></td>
-                                    <td>
-                                        <span class="interest-badge">Culinary Arts</span>
-                                    </td>
-                                    <td><strong>3 DMs</strong> &bull; 3 Clicks</td>
-                                    <td style="color:var(--text-muted);">Yesterday</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -3050,7 +2900,7 @@
                                 </svg>
                                 Active Threads
                             </span>
-                            <span class="status-pill" style="font-size:0.6875rem;">6 Live</span>
+                            <span class="status-pill" style="font-size:0.6875rem;">0 Live</span>
                         </div>
                         <div class="thread-search-box">
                             <div class="audience-search-wrap" style="width:100%;">
@@ -3062,65 +2912,9 @@
                             </div>
                         </div>
                         <div class="thread-list">
-                            <!-- Thread 1 (Active) -->
-                            <div class="thread-item active" onclick="selectThread(this, 'sarah.foodies', 'SF', 'Reels #104 • Beef Rendang Guide', 'recipe', 'New Follower', '4 DMs Sent • 3 Link Clicks', '248ms')">
-                                <div class="user-avatar-circle" style="width:34px; height:34px;">SF</div>
-                                <div class="thread-content">
-                                    <div class="thread-top">
-                                        <span class="thread-user">@sarah.foodies</span>
-                                        <span class="thread-time">Just now</span>
-                                    </div>
-                                    <div class="thread-snippet">Thanks! The link opened right away...</div>
-                                    <div class="thread-meta">
-                                        <span class="tag">recipe</span>
-                                        <span class="status-pill new-follower" style="font-size:0.625rem; padding:1px 5px;">Follow-Gate OK</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Thread 2 -->
-                            <div class="thread-item" onclick="selectThread(this, 'budi_santoso', 'BS', 'Post #89 • Flash Sale Promo', 'discount', 'Following', '2 DMs Sent • 2 Link Clicks', '310ms')">
-                                <div class="user-avatar-circle" style="width:34px; height:34px;">BS</div>
-                                <div class="thread-content">
-                                    <div class="thread-top">
-                                        <span class="thread-user">@budi_santoso</span>
-                                        <span class="thread-time">4m ago</span>
-                                    </div>
-                                    <div class="thread-snippet">Until what time is the discount code valid?</div>
-                                    <div class="thread-meta">
-                                        <span class="tag">discount</span>
-                                        <span class="status-pill following" style="font-size:0.625rem; padding:1px 5px;">Following</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Thread 3 -->
-                            <div class="thread-item" onclick="selectThread(this, 'hawksblack.id', 'HB', 'Reels #99 • AI Coding Agent', 'link', 'New Follower', '8 DMs Sent • 6 Link Clicks', '195ms')">
-                                <div class="user-avatar-circle" style="width:34px; height:34px;">HB</div>
-                                <div class="thread-content">
-                                    <div class="thread-top">
-                                        <span class="thread-user">@hawksblack.id</span>
-                                        <span class="thread-time">2h ago</span>
-                                    </div>
-                                    <div class="thread-snippet">Can I forward webhooks to my local server?</div>
-                                    <div class="thread-meta">
-                                        <span class="tag">link</span>
-                                        <span class="status-pill new-follower" style="font-size:0.625rem; padding:1px 5px;">Follow-Gate OK</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- Thread 4 -->
-                            <div class="thread-item" onclick="selectThread(this, 'dina_kitchen', 'DK', 'Reels #104 • Beef Rendang Guide', 'recipe', 'New Follower', '1 DM Sent • 1 Link Click', '420ms')">
-                                <div class="user-avatar-circle" style="width:34px; height:34px;">DK</div>
-                                <div class="thread-content">
-                                    <div class="thread-top">
-                                        <span class="thread-user">@dina_kitchen</span>
-                                        <span class="thread-time">18m ago</span>
-                                    </div>
-                                    <div class="thread-snippet">rendang recipe please</div>
-                                    <div class="thread-meta">
-                                        <span class="tag">recipe</span>
-                                        <span class="status-pill following" style="font-size:0.625rem; padding:1px 5px;">Following</span>
-                                    </div>
-                                </div>
+                            <div style="padding: 32px 16px; text-align: center; color: var(--text-muted);">
+                                <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main); margin-bottom: 4px;">No active conversations</div>
+                                <div style="font-size: 0.75rem;">Inbound comment-triggered conversations will stream here live.</div>
                             </div>
                         </div>
                     </div>
@@ -3129,68 +2923,32 @@
                     <div class="inbox-pane">
                         <div class="inbox-pane-header">
                             <div style="display:flex; align-items:center; gap:10px;">
-                                <div id="chat-header-avatar" class="user-avatar-circle" style="width:28px; height:28px;">SF</div>
+                                <div id="chat-header-avatar" class="user-avatar-circle" style="width:28px; height:28px; background:var(--border-color); color:var(--text-muted);">--</div>
                                 <div>
-                                    <div id="chat-header-user" style="font-size:0.8125rem; font-weight:600; color:var(--text-main);">@sarah.foodies</div>
-                                    <div style="font-size:0.6875rem; color:var(--text-muted);">Instagram Direct Messaging &bull; Window 24h Active</div>
+                                    <div id="chat-header-user" style="font-size:0.8125rem; font-weight:600; color:var(--text-main);">No conversation selected</div>
+                                    <div style="font-size:0.6875rem; color:var(--text-muted);">Instagram Direct Messaging &bull; Standby</div>
                                 </div>
                             </div>
                             <div style="display:flex; gap:8px;">
-                                <span class="status-pill following" style="font-size:0.6875rem;">Verified Follower</span>
+                                <span class="status-pill" style="font-size:0.6875rem;">Idle</span>
                             </div>
                         </div>
 
-                        <!-- Chat Messages Stream -->
-                        <div id="chat-stream-body" class="chat-stream-body">
-                            <!-- Inbound Public Trigger Notification -->
-                            <div style="text-align:center; margin: 4px 0;">
-                                <span style="font-size:0.6875rem; color:var(--text-muted); background:var(--bg-surface); padding:3px 10px; border-radius:12px; border:1px solid var(--border-color);">
-                                    Triggered by comment: <strong>"can you send me the beef rendang recipe link please"</strong> on Reels #104
-                                </span>
-                            </div>
-
-                            <!-- Bot Public Comment Reply Notice -->
-                            <div class="chat-bubble-wrap inbound" style="max-width:90%;">
-                                <div class="chat-sender-label">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                                    Automated Public Comment Reply (Random Variant #2)
-                                </div>
-                                <div class="chat-bubble-box" style="font-style:italic; font-size:0.75rem;">
-                                    "The secret beef rendang recipe guide has just been delivered to your DM inbox! Check it out."
-                                </div>
-                                <div class="chat-bubble-meta">HTTP 200 &bull; Comment reply posted in 218ms</div>
-                            </div>
-
-                            <!-- Bot Automated Private DM Dispatch -->
-                            <div class="chat-bubble-wrap outbound">
-                                <div class="chat-sender-label" style="color:var(--text-muted);">PushDM Automation Bot</div>
-                                <div class="chat-bubble-box">
-                                    Hello Sarah! Here is the complete step-by-step beef rendang recipe guide you requested:
-                                    <div class="chat-link-card">
-                                        <div style="display:flex; align-items:center; gap:8px;">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                                            <span>Open Recipe PDF Guide</span>
-                                        </div>
-                                        <span style="font-size:0.6875rem; text-decoration:underline;">aarsydesign.github.io</span>
-                                    </div>
-                                </div>
-                                <div class="chat-bubble-meta">Delivered &bull; Follow-Gate Verified &bull; Just now</div>
-                            </div>
-
-                            <!-- User Direct Reply -->
-                            <div class="chat-bubble-wrap inbound">
-                                <div class="chat-sender-label">@sarah.foodies</div>
-                                <div class="chat-bubble-box">
-                                    Thanks! The link opened right away. This is super helpful for my upcoming dinner.
-                                </div>
-                                <div class="chat-bubble-meta">Direct Inbound &bull; Just now</div>
+                        <!-- Chat Messages Stream (Day-1 Empty State) -->
+                        <div id="chat-stream-body" class="chat-stream-body" style="display:flex; align-items:center; justify-content:center;">
+                            <div style="text-align:center; padding:48px 24px; color:var(--text-muted); max-width:320px;">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 12px auto; display:block; opacity:0.6;">
+                                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                                </svg>
+                                <div style="font-size:0.875rem; font-weight:600; color:var(--text-main); margin-bottom:4px;">No Thread Selected</div>
+                                <div style="font-size:0.75rem; line-height:1.4;">When an Instagram user triggers a comment automation, the live thread and delivery payload will stream here.</div>
                             </div>
                         </div>
 
                         <!-- Manual Response / Live Human Handover Bar -->
                         <div class="chat-compose-area">
-                            <input type="text" class="chat-compose-input" placeholder="Type a direct human reply (Free 24h Messaging Window)..." onkeydown="if(event.key==='Enter') sendMockReply(this)">
-                            <button class="btn btn-primary" style="padding:7px 14px; font-size:0.75rem;" onclick="sendMockReply(document.querySelector('.chat-compose-input'))">
+                            <input type="text" class="chat-compose-input" placeholder="Select an active conversation to reply..." disabled>
+                            <button class="btn btn-primary" style="padding:7px 14px; font-size:0.75rem;" disabled>
                                 Send
                             </button>
                         </div>
@@ -3207,56 +2965,12 @@
                                 </svg>
                                 Lead Telemetry
                             </span>
-                            <span class="status-pill following" style="font-size:0.6875rem;">Verified</span>
+                            <span class="status-pill" style="font-size:0.6875rem;">Standby</span>
                         </div>
-                        <div class="context-body">
-                            <!-- Profile Overview -->
-                            <div class="context-profile-card">
-                                <div id="meta-avatar" class="context-avatar">SF</div>
-                                <div id="meta-user" style="font-weight:600; font-size:0.875rem; color:var(--text-main);">@sarah.foodies</div>
-                                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">IG User ID: 178414053928190</div>
-                            </div>
-
-                            <!-- Origin & Rule Trigger -->
-                            <div class="context-field-group">
-                                <span class="context-field-label">Origin Media</span>
-                                <span id="meta-source" class="context-field-val">Reels #104 &bull; Beef Rendang Guide</span>
-                            </div>
-
-                            <div class="context-field-group">
-                                <span class="context-field-label">Triggered Keyword</span>
-                                <div><span id="meta-keyword" class="tag">recipe</span></div>
-                            </div>
-
-                            <div class="context-field-group">
-                                <span class="context-field-label">Follow-Gate Status</span>
-                                <div><span id="meta-follow" class="status-pill new-follower">Follower Converted</span></div>
-                            </div>
-
-                            <div class="context-field-group">
-                                <span class="context-field-label">Engagement Accumulator</span>
-                                <span id="meta-engagement" class="context-field-val">4 DMs Sent &bull; 3 Link Clicks</span>
-                            </div>
-
-                            <!-- Meta Webhook Diagnostic Specs -->
-                            <div style="margin-top:8px;">
-                                <span class="context-field-label" style="margin-bottom:6px; display:block;">API Diagnostic Telemetry</span>
-                                <div class="telemetry-row">
-                                    <span class="telemetry-label">Meta Graph API</span>
-                                    <span class="telemetry-val">v21.0</span>
-                                </div>
-                                <div class="telemetry-row">
-                                    <span class="telemetry-label">Delivery Latency</span>
-                                    <span id="meta-latency" class="telemetry-val">248 ms</span>
-                                </div>
-                                <div class="telemetry-row">
-                                    <span class="telemetry-label">HMAC SHA-256</span>
-                                    <span class="telemetry-val">Verified Valid</span>
-                                </div>
-                                <div class="telemetry-row">
-                                    <span class="telemetry-label">24h Window</span>
-                                    <span class="telemetry-val">Open (23h 58m left)</span>
-                                </div>
+                        <div class="context-body" style="display:flex; align-items:center; justify-content:center; height:100%;">
+                            <div style="text-align:center; padding:32px 16px; color:var(--text-muted);">
+                                <div style="font-size:0.8125rem; font-weight:600; color:var(--text-main); margin-bottom:4px;">No Lead Selected</div>
+                                <div style="font-size:0.75rem; line-height:1.4;">Select a conversation to inspect user telemetry, origin media, and webhook latency.</div>
                             </div>
                         </div>
                     </div>
@@ -3270,8 +2984,8 @@
                     <div class="tier-indicator">
                         <span class="tier-badge" style="background:var(--text-main); color:var(--bg-body); font-weight:700;">Agency Pro Plan</span>
                         <div>
-                            <div style="font-size:0.875rem; font-weight:600; color:var(--text-main);">4 of 10 Client Account Slots Active</div>
-                            <div style="font-size:0.75rem; color:var(--text-muted);">Manage up to 10 brand handles simultaneously with multi-operator role isolation.</div>
+                            <div style="font-size:0.875rem; font-weight:600; color:var(--text-main);">1 of 1 Account Slot Active</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted);">Official Meta Graph API connection for automated Comment-to-DM workflows.</div>
                         </div>
                     </div>
                     <div style="display:flex; gap:10px;">
@@ -3288,17 +3002,17 @@
 
                 <!-- Account Grid (Agency Mode: Multiple Live Accounts) -->
                 <div class="accounts-grid" id="accounts-cards-grid">
-                    <!-- Client 1: @dimsum.brand (Instagram) -->
+                    <!-- Client 1: @murojaahdaily.official (Instagram) -->
                     <div class="account-card active-connected">
                         <div>
                             <div class="account-card-top">
                                 <div class="account-avatar-wrap">
                                     <div class="account-ig-avatar">
-                                        DS
+                                        MO
                                         <div class="account-status-dot" title="Token Live & Active"></div>
                                     </div>
                                     <div class="account-details">
-                                        <h4>@dimsum.brand</h4>
+                                        <h4>@murojaahdaily.official</h4>
                                         <div class="account-meta-line">
                                             <span>Instagram Creator</span>
                                             <span>&bull;</span>
@@ -3312,7 +3026,7 @@
                             <div class="meta-bridge-info">
                                 <div class="bridge-row">
                                     <span class="bridge-label">Linked Page</span>
-                                    <span class="bridge-val">Dimsum Official FB (ID: 10842918)</span>
+                                    <span class="bridge-val">Murojaah Daily FB Page (ID: 10482910)</span>
                                 </div>
                                 <div class="bridge-row">
                                     <span class="bridge-label">Instagram Scoped ID</span>
@@ -3334,10 +3048,10 @@
                                     <span style="color:var(--text-main); font-weight:600;">Unlimited (Agency Pro)</span>
                                 </div>
                                 <div class="quota-progress-track">
-                                    <div class="quota-progress-fill" style="width: 100%;"></div>
+                                    <div class="quota-progress-fill" style="width: 0%;"></div>
                                 </div>
                                 <div style="font-size:0.6875rem; color:var(--text-muted); margin-top:6px; display:flex; justify-content:space-between;">
-                                    <span>2.481 DMs sent this month</span>
+                                    <span>0 DMs sent this month</span>
                                     <span>Zero overage fee</span>
                                 </div>
                             </div>
@@ -3351,249 +3065,16 @@
                             <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px;" onclick="openRefreshTokenModal()">
                                 Refresh
                             </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px; color:var(--text-muted);" onclick="openDisconnectModal('@dimsum.brand')">
+                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px; color:var(--text-muted);" onclick="openDisconnectModal('@murojaahdaily.official')">
                                 Disconnect
                             </button>
                         </div>
                     </div>
 
-                    <!-- Client 2: @fashion.studio (Instagram) -->
-                    <div class="account-card active-connected">
-                        <div>
-                            <div class="account-card-top">
-                                <div class="account-avatar-wrap">
-                                    <div class="account-ig-avatar">
-                                        FS
-                                        <div class="account-status-dot" title="Token Live & Active"></div>
                                     </div>
-                                    <div class="account-details">
-                                        <h4>@fashion.studio</h4>
-                                        <div class="account-meta-line">
-                                            <span>Instagram Business</span>
-                                            <span>&bull;</span>
-                                            <span style="color:var(--text-main); font-weight:500;">Connected</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="status-pill following" style="font-size:0.625rem; padding:2px 8px;">Active Live</span>
-                            </div>
-
-                            <div class="meta-bridge-info">
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Linked Page</span>
-                                    <span class="bridge-val">Studio Fashion ID (ID: 29481902)</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Instagram Scoped ID</span>
-                                    <span class="bridge-val">178414992816251</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">OAuth Token Status</span>
-                                    <span class="bridge-val">60-Day Long-Lived Token (Valid)</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Webhooks</span>
-                                    <span class="bridge-val">comments, messaging</span>
-                                </div>
-                            </div>
-
-                            <div class="account-quota-strip">
-                                <div class="quota-label-row">
-                                    <span style="color:var(--text-muted);">Monthly Dispatch Quota</span>
-                                    <span style="color:var(--text-main); font-weight:600;">Unlimited (Agency Pro)</span>
-                                </div>
-                                <div class="quota-progress-track">
-                                    <div class="quota-progress-fill" style="width: 100%;"></div>
-                                </div>
-                                <div style="font-size:0.6875rem; color:var(--text-muted); margin-top:6px; display:flex; justify-content:space-between;">
-                                    <span>1.120 DMs sent this month</span>
-                                    <span>Zero overage fee</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="account-actions">
-                            <button class="btn btn-secondary" style="flex:1; font-size:0.75rem; padding:8px 12px; gap:6px;" onclick="openWebhookDiagnosticModal()">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                                Test Webhook
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px;" onclick="openRefreshTokenModal()">
-                                Refresh
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px; color:var(--text-muted);" onclick="openDisconnectModal('@fashion.studio')">
-                                Disconnect
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Client 3: Toko Roti Prima (Facebook Page Bridge) -->
-                    <div class="account-card active-connected">
-                        <div>
-                            <div class="account-card-top">
-                                <div class="account-avatar-wrap">
-                                    <div class="account-ig-avatar" style="border-radius:6px;">
-                                        FB
-                                        <div class="account-status-dot" title="Token Live & Active"></div>
-                                    </div>
-                                    <div class="account-details">
-                                        <h4>Toko Roti Prima</h4>
-                                        <div class="account-meta-line">
-                                            <span>Facebook Page Bridge</span>
-                                            <span>&bull;</span>
-                                            <span style="color:var(--text-main); font-weight:500;">Connected</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="status-pill following" style="font-size:0.625rem; padding:2px 8px;">Active Live</span>
-                            </div>
-
-                            <div class="meta-bridge-info">
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Facebook Page ID</span>
-                                    <span class="bridge-val">6819204910281</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Page Access Token</span>
-                                    <span class="bridge-val">Never-Expiring Page Token (Valid)</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Webhooks</span>
-                                    <span class="bridge-val">feed, conversations</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Permission Scope</span>
-                                    <span class="bridge-val">pages_manage_posts, pages_messaging</span>
-                                </div>
-                            </div>
-
-                            <div class="account-quota-strip">
-                                <div class="quota-label-row">
-                                    <span style="color:var(--text-muted);">Monthly Dispatch Quota</span>
-                                    <span style="color:var(--text-main); font-weight:600;">Unlimited (Agency Pro)</span>
-                                </div>
-                                <div class="quota-progress-track">
-                                    <div class="quota-progress-fill" style="width: 100%;"></div>
-                                </div>
-                                <div style="font-size:0.6875rem; color:var(--text-muted); margin-top:6px; display:flex; justify-content:space-between;">
-                                    <span>530 DMs sent this month</span>
-                                    <span>Zero overage fee</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="account-actions">
-                            <button class="btn btn-secondary" style="flex:1; font-size:0.75rem; padding:8px 12px; gap:6px;" onclick="openWebhookDiagnosticModal()">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                                Test Webhook
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px;" onclick="openRefreshTokenModal()">
-                                Refresh
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px; color:var(--text-muted);" onclick="openDisconnectModal('Toko Roti Prima')">
-                                Disconnect
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Client 4: @gadget.zone (Threads Account) -->
-                    <div class="account-card active-connected">
-                        <div>
-                            <div class="account-card-top">
-                                <div class="account-avatar-wrap">
-                                    <div class="account-ig-avatar">
-                                        TH
-                                        <div class="account-status-dot" title="Token Live & Active"></div>
-                                    </div>
-                                    <div class="account-details">
-                                        <h4>@gadget.zone</h4>
-                                        <div class="account-meta-line">
-                                            <span>Threads Account</span>
-                                            <span>&bull;</span>
-                                            <span style="color:var(--text-main); font-weight:500;">Connected</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <span class="status-pill following" style="font-size:0.625rem; padding:2px 8px;">Active Live</span>
-                            </div>
-
-                            <div class="meta-bridge-info">
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Threads User ID</span>
-                                    <span class="bridge-val">9028190281901</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">OAuth Token Status</span>
-                                    <span class="bridge-val">60-Day Long-Lived Token (Valid)</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Webhooks</span>
-                                    <span class="bridge-val">threads_content_publish, mentions</span>
-                                </div>
-                                <div class="bridge-row">
-                                    <span class="bridge-label">Scope</span>
-                                    <span class="bridge-val">threads_basic, threads_read_replies</span>
-                                </div>
-                            </div>
-
-                            <div class="account-quota-strip">
-                                <div class="quota-label-row">
-                                    <span style="color:var(--text-muted);">Monthly Dispatch Quota</span>
-                                    <span style="color:var(--text-main); font-weight:600;">Unlimited (Agency Pro)</span>
-                                </div>
-                                <div class="quota-progress-track">
-                                    <div class="quota-progress-fill" style="width: 100%;"></div>
-                                </div>
-                                <div style="font-size:0.6875rem; color:var(--text-muted); margin-top:6px; display:flex; justify-content:space-between;">
-                                    <span>892 DMs sent this month</span>
-                                    <span>Zero overage fee</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="account-actions">
-                            <button class="btn btn-secondary" style="flex:1; font-size:0.75rem; padding:8px 12px; gap:6px;" onclick="openWebhookDiagnosticModal()">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                                Test Webhook
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px;" onclick="openRefreshTokenModal()">
-                                Refresh
-                            </button>
-                            <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 12px; color:var(--text-muted);" onclick="openDisconnectModal('@gadget.zone')">
-                                Disconnect
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Slot 5: Available Empty Agency Slot (+ Connect New) -->
-                    <div class="account-card empty-slot" style="border:1px dashed var(--border-color); cursor:pointer;" onclick="openOAuthConnectModal()">
-                        <div class="empty-slot-icon" style="background:var(--bg-canvas); border:1px solid var(--border-color);">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                        </div>
-                        <h4 style="font-size:0.9375rem; font-weight:600; color:var(--text-main); margin:0 0 6px 0;">Available Client Slot (Slot 5 of 10)</h4>
-                        <p style="font-size:0.8125rem; color:var(--text-muted); max-width:280px; margin:0 0 18px 0; line-height:1.5;">
-                            Connect another Instagram Creator, Facebook Page, or Threads handle under your Agency Pro plan.
-                        </p>
-                        <button class="btn btn-secondary" style="font-size:0.75rem; padding:8px 16px; gap:6px;">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path></svg>
-                            Connect via Meta OAuth
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Official Meta OAuth Connect Banner -->
-                <div class="meta-oauth-banner">
-                    <div class="oauth-desc-wrap">
-                        <h4>Meta Business OAuth Multi-Brand Authorization</h4>
-                        <p>Authenticate multiple client business pages securely using official Facebook Login for Business. Grants comment reading, automatic reply, and private messaging permissions without exposing client passwords.</p>
-                    </div>
-                    <button class="btn btn-primary" style="padding:10px 18px; font-size:0.8125rem; white-space:nowrap; gap:8px;" onclick="openOAuthConnectModal()">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path></svg>
-                        + Connect New Client Handle
-                    </button>
-                </div>
             </div>
 
-            <!-- View: Billing & QRIS (Subscription & Dynamic QRIS Sandbox) -->
+<!-- View: Billing & QRIS (Subscription & Dynamic QRIS Sandbox) -->
             <div id="view-billing" class="route-view">
                 <!-- Shared Balance Banner -->
                 <div class="shared-wallet-banner">
@@ -3607,7 +3088,7 @@
                         <div>
                             <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); font-weight:600;">Workspace Prepaid Wallet</div>
                             <div style="display:flex; align-items:baseline; gap:8px; margin-top:2px;">
-                                <span style="font-size:1.5rem; font-weight:700; color:var(--text-main);" id="wallet-balance-val">Rp 250.000</span>
+                                <span style="font-size:1.5rem; font-weight:700; color:var(--text-main);" id="wallet-balance-val">Rp 0</span>
                                 <span style="font-size:0.75rem; color:var(--text-muted);">Available for Instant 1-Click Upgrades</span>
                             </div>
                         </div>
@@ -3796,21 +3277,11 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr style="border-bottom:1px solid var(--border-color);">
-                                    <td style="padding:12px; font-family:monospace; color:var(--text-main);">INV-PC-20261028-091</td>
-                                    <td style="padding:12px; color:var(--text-main);">Wallet Prepaid Top-Up (Shared Balance)</td>
-                                    <td style="padding:12px; font-weight:600; color:var(--text-main);">Rp 250.000</td>
-                                    <td style="padding:12px; color:var(--text-muted);">QRIS Instant</td>
-                                    <td style="padding:12px;"><span style="display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.6875rem; font-weight:600; background:var(--bg-surface-subtle); border:1px solid var(--border-color); color:var(--text-main);">SETTLED</span></td>
-                                    <td style="padding:12px; color:var(--text-muted);">28 Oct 2026, 14:22</td>
-                                </tr>
                                 <tr>
-                                    <td style="padding:12px; font-family:monospace; color:var(--text-main);">INV-PC-20261001-002</td>
-                                    <td style="padding:12px; color:var(--text-main);">Starter Free Account Activation</td>
-                                    <td style="padding:12px; font-weight:600; color:var(--text-main);">Rp 0</td>
-                                    <td style="padding:12px; color:var(--text-muted);">Complimentary</td>
-                                    <td style="padding:12px;"><span style="display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.6875rem; font-weight:600; background:var(--bg-surface-subtle); border:1px solid var(--border-color); color:var(--text-main);">ACTIVE</span></td>
-                                    <td style="padding:12px; color:var(--text-muted);">01 Oct 2026, 09:00</td>
+                                    <td colspan="6" style="padding:32px 12px; text-align:center; color:var(--text-muted);">
+                                        <div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div>
+                                        <div style="font-size:0.75rem;">Invoices from top-up and subscription plans will appear here.</div>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -3864,8 +3335,8 @@
                                     <span class="settings-field-desc">Unique identifier scoped to your workspace and shared billing balance.</span>
                                 </div>
                                 <div class="api-token-box">
-                                    <input type="text" class="api-token-input" value="tnt_pushdm_official_8829" readonly>
-                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('tnt_pushdm_official_8829', 'Tenant ID copied')">
+                                    <input type="text" class="api-token-input" value="tnt_pushdm_live" readonly>
+                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('tnt_pushdm_live', 'Tenant ID copied')">
                                         Copy
                                     </button>
                                 </div>
@@ -3877,8 +3348,8 @@
                                     <span class="settings-field-desc">Direct REST endpoint for API dispatch & contact lead integration.</span>
                                 </div>
                                 <div class="api-token-box">
-                                    <input type="text" class="api-token-input" value="https://api.pushdm.biz.id/v1" readonly>
-                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('https://api.pushdm.biz.id/v1', 'Base URL copied')">
+                                    <input type="text" class="api-token-input" value="https://pushdm.biz.id/api/v1" readonly>
+                                    <button type="button" class="copy-pill-btn" onclick="copyToClipboard('https://pushdm.biz.id/api/v1', 'Base URL copied')">
                                         Copy
                                     </button>
                                 </div>
@@ -3910,7 +3381,7 @@
                                     <span class="settings-field-desc">Your external endpoint (n8n, Make, Zapier, Google Cloud, or custom server).</span>
                                 </div>
                                 <div>
-                                    <input type="url" id="webhook-target-url" class="form-control" placeholder="https://api.yourdomain.com/webhooks/pushdm" value="https://n8n.internal.agency.io/webhook/ig-leads">
+                                    <input type="url" id="webhook-target-url" class="form-control" placeholder="https://api.yourdomain.com/webhooks/pushchat" value="https://n8n.internal.agency.io/webhook/ig-leads">
                                     <div class="form-hint">Must accept HTTP POST requests and return HTTP 200 within 4,000ms.</div>
                                 </div>
                             </div>
@@ -4145,11 +3616,10 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                </div>
-            </div>
-        </main>
+                        </div>
+                        </div>
+                        </main>
     </div>
 
     <!-- Monochromatic Custom Modal System -->
@@ -4252,20 +3722,13 @@
 
         function exportAudienceCSV() {
             const csvRows = [
-                ['Username', 'Origin Source', 'Keyword', 'Follow Status', 'Tags', 'DMs Sent', 'Clicks', 'Last Active'],
-                ['sarah.foodies', 'Reels #104 Rendang', 'recipe', 'New Follower', 'Food & Beverage; Recipe E-Book', '4', '3', 'Just now'],
-                ['budi_santoso', 'Post #89 Flash Sale', 'discount', 'Following', 'Shopee Voucher; VIP Member', '2', '2', '4 mins ago'],
-                ['dina_kitchen', 'Reels #104 Rendang', 'recipe', 'New Follower', 'Culinary Arts', '1', '1', '18 mins ago'],
-                ['rizky_amalia', 'Reels #102 Calculator', 'guide', 'Following', 'F&B Business; Templates', '5', '4', '1 hour ago'],
-                ['hawksblack.id', 'Reels #99 AI Agent', 'link', 'New Follower', 'AI Technology; SaaS Dev', '8', '6', '2 hours ago'],
-                ['andi_novan', 'Post #76 Dropship', 'katalog', 'Unverified', 'E-Commerce', '1', '0', '5 hours ago'],
-                ['malz_creative', 'Reels #104 Rendang', 'recipe', 'Following', 'Culinary Arts', '3', '3', 'Yesterday']
+                ['Username', 'Origin Source', 'Keyword', 'Follow Status', 'Tags', 'DMs Sent', 'Clicks', 'Last Active']
             ];
             const csvContent = 'data:text/csv;charset=utf-8,' + csvRows.map(e => e.map(i => `"${i}"`).join(',')).join('\\n');
             const encodedUri = encodeURI(csvContent);
             const link = document.createElement('a');
             link.setAttribute('href', encodedUri);
-            link.setAttribute('download', 'pushdm_audience_export.csv');
+            link.setAttribute('download', 'pushchat_audience_export.csv');
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -4345,7 +3808,7 @@
 
         // Theme Toggle Logic (Full Light vs Full Dark Monochrome)
         function initTheme() {
-            const savedTheme = localStorage.getItem('pushdm_theme') || 'dark';
+            const savedTheme = localStorage.getItem('pushchat_theme') || 'light';
             setTheme(savedTheme);
         }
 
@@ -4356,8 +3819,9 @@
         }
 
         function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
             document.body.setAttribute('data-theme', theme);
-            localStorage.setItem('pushdm_theme', theme);
+            localStorage.setItem('pushchat_theme', theme);
         }
 
         // Automation Scope & Preset Handlers
@@ -4413,7 +3877,7 @@
 
         function updateLivePreview() {
             const keywords = document.getElementById('trigger_keywords').value.trim();
-            const firstKw = keywords ? keywords.split(',')[0].trim() : 'recipe';
+            const firstKw = keywords ? keywords.split(',')[0].trim() : 'info';
             document.getElementById('preview-user-bubble').textContent = firstKw;
             document.getElementById('preview-user-comment').textContent = firstKw;
 
@@ -4457,29 +3921,10 @@
                 document.getElementById('stat-shared-credits').textContent = (bData.shared_pushnotif_credits || 0).toLocaleString();
             } catch (err) {
                 // Interactive fallback demo for static GitHub Pages
-                const demoRules = [
-                    {
-                        id: "demo_1",
-                        rule_name: "Cooking Recipe & E-Book Auto-DM",
-                        scope: "All Posts",
-                        trigger_keywords: "recipe, guide, book, resep",
-                        require_follow: true,
-                        is_active: 1,
-                        total_triggered: 1420
-                    },
-                    {
-                        id: "demo_2",
-                        rule_name: "VIP 50% Store Discount Coupon",
-                        scope: "Reels /C7x9abc123",
-                        trigger_keywords: "discount, promo, voucher",
-                        require_follow: true,
-                        is_active: 1,
-                        total_triggered: 890
-                    }
-                ];
+                const demoRules = [];
                 renderRules(demoRules);
-                document.getElementById('stat-active-rules').textContent = "2";
-                document.getElementById('stat-total-dm').textContent = "2,310";
+                document.getElementById('stat-active-rules').textContent = "0";
+                document.getElementById('stat-total-dm').textContent = "0";
                 document.getElementById('stat-shared-credits').textContent = "10,000";
             }
         }
@@ -4920,7 +4365,7 @@
                 <div class="modal-meta-box">
                     <div class="modal-meta-row">
                         <span style="color:var(--text-muted);">Target Account</span>
-                        <span style="color:var(--text-main); font-weight:600;">@creatorbrand.id</span>
+                        <span style="color:var(--text-main); font-weight:600;">@murojaahdaily.official</span>
                     </div>
                     <div class="modal-meta-row">
                         <span style="color:var(--text-muted);">Current Expiry</span>
@@ -5177,7 +4622,7 @@
         function exportAuditLog() {
             const auditData = {
                 workspace: "PushDM Production Official",
-                tenant_id: "tnt_pushdm_official_8829",
+                tenant_id: "tnt_pushdm_live",
                 exported_at: new Date().toISOString(),
                 events: [
                     { timestamp: new Date(Date.now() - 3600000).toISOString(), actor: "arsyad@aarsydesign.com", action: "settings.update", details: "Saved webhook endpoint" },
@@ -5189,7 +4634,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'pushdm-security-audit-log.json';
+            a.download = 'pushchat-security-audit-log.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);

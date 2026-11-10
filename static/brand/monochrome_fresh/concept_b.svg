@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <g>
+    <!-- Balon Belakang -->
+    <path d="
+      M 60 64
+      C 60 51 71 40 84 40
+      H 156
+      C 169 40 180 51 180 64
+      V 118
+      C 180 131 169 142 156 142
+      H 116
+      L 86 166
+      C 80 171 72 166.5 72 159
+      V 142
+      H 84
+      C 71 142 60 131 60 118
+      Z
+    " fill="#FFFFFF"/>
+    
+    <!-- Balon Depan (dengan stroke pemisah 12px hitam agar celah 100% presisi) -->
+    <path d="
+      M 104 104
+      C 104 91 115 80 128 80
+      H 176
+      C 189 80 200 91 200 104
+      V 158
+      C 200 171 189 182 176 182
+      H 142
+      L 118 202
+      C 112 207 104 202.5 104 195
+      V 182
+      Z
+    " fill="#FFFFFF" stroke="#111111" stroke-width="12" stroke-linejoin="round"/>
+  </g>
+</svg>

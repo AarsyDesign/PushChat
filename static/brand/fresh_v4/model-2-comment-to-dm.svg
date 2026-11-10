@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+
+  <!-- Back Bubble: Komentar Masuk (Kiri Atas) -->
+  <path d="M 54 80
+           C 54 65, 66 54, 82 54
+           H 142
+           C 158 54, 170 65, 170 80
+           V 112
+           C 170 127, 158 138, 142 138
+           H 116
+           L 90 156
+           C 85 159, 80 156, 80 150
+           V 138
+           H 82
+           C 66 138, 54 127, 54 112
+           Z"
+        fill="#FFFFFF"/>
+
+  <!-- 3 Dots cutout di bubble kiri -->
+  <circle cx="86" cy="96" r="6" fill="#111111"/>
+  <circle cx="112" cy="96" r="6" fill="#111111"/>
+  <circle cx="138" cy="96" r="6" fill="#111111"/>
+
+  <!-- Front Bubble: DM Keluar (Kanan Bawah) dengan Cutout Border 10px #111111 -->
+  <path d="M 104 118
+           C 104 105, 115 96, 128 96
+           H 178
+           C 191 96, 202 105, 202 118
+           V 152
+           C 202 165, 191 174, 178 174
+           H 166
+           V 194
+           C 166 199, 160 202, 156 198
+           L 136 174
+           H 128
+           C 115 174, 104 165, 104 152
+           Z"
+        fill="#FFFFFF"
+        stroke="#111111"
+        stroke-width="10"
+        stroke-linejoin="round"/>
+</svg>

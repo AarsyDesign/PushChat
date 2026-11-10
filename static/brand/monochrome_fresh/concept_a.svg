@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <path fill-rule="evenodd" clip-rule="evenodd" d="
+    M 56 68
+    C 56 52.5 68.5 40 84 40
+    H 172
+    C 187.5 40 200 52.5 200 68
+    V 152
+    C 200 167.5 187.5 180 172 180
+    H 104
+    L 66 212
+    C 59 217 50 212 50 203
+    V 175
+    C 53 172 56 165 56 156
+    Z
+    M 134 62
+    L 96 114
+    H 124
+    L 116 156
+    L 160 102
+    H 130
+    L 138 62
+    Z
+  " fill="#FFFFFF"/>
+</svg>

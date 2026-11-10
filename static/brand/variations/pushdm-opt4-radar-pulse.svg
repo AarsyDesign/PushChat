@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="v4_bg" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#141824"/>
+      <stop offset="60%" stop-color="#0B0D13"/>
+      <stop offset="100%" stop-color="#050608"/>
+    </radialGradient>
+    <linearGradient id="v4_bubble" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+    <linearGradient id="v4_sheen" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="v4_glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="124" fill="url(#v4_bg)"/>
+  <rect width="508" height="508" x="2" y="2" rx="122" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- Radar / Kinetic Signal Arcs emitting from top right -->
+  <g transform="translate(10, 5)">
+    <!-- Outer Arc -->
+    <path d="M 330 110 C 375 125, 410 160, 425 205"
+          fill="none" stroke="#EC4899" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
+    <!-- Middle Arc -->
+    <path d="M 310 135 C 345 150, 375 180, 390 215"
+          fill="none" stroke="#F43F5E" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+    <!-- Inner Accent Arc -->
+    <path d="M 290 160 C 315 172, 340 195, 350 225"
+          fill="none" stroke="#FB7185" stroke-width="8" stroke-linecap="round" opacity="0.95"/>
+
+    <!-- Main Solid Chat Bubble Body -->
+    <path d="M 150 150
+             C 230 135, 310 165, 335 220
+             C 355 268, 335 320, 285 345
+             L 298 385
+             C 301 394, 292 400, 284 395
+             L 230 360
+             C 170 365, 120 330, 105 275
+             C 90 215, 110 158, 150 150 Z"
+          fill="url(#v4_bubble)"/>
+
+    <!-- Rim Light Sheen -->
+    <path d="M 155 153
+             C 225 140, 298 165, 325 212
+             C 305 170, 240 155, 175 160
+             C 140 162, 120 172, 110 182
+             C 118 168, 135 156, 155 153 Z"
+          fill="url(#v4_sheen)"/>
+
+    <!-- Central Kinetic Bolt in Crisp White -->
+    <path d="M 235 205
+             L 208 255
+             L 238 255
+             L 195 322
+             L 212 272
+             L 182 272 Z"
+          fill="#FFFFFF"
+          opacity="0.98"/>
+  </g>
+</svg>

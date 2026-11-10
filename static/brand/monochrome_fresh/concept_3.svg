@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <g transform="translate(128, 128) rotate(-15) translate(-128, -128)">
+    <!-- Sayap Kiri Atas -->
+    <path d="M 46 64 L 210 124 L 116 142 L 86 204 L 72 152 Z" fill="#FFFFFF"/>
+    <!-- Celah Pemisah 10px dan Sayap Dalam -->
+    <path d="M 210 124 L 126 146 L 144 196 Z" fill="#111111"/>
+    <path d="M 190 128 L 132 144 L 144 182 Z" fill="#FFFFFF"/>
+  </g>
+</svg>

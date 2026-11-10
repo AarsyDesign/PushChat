@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PushDM - Instagram Comment-to-DM Console Login</title>
+<link rel="icon" type="image/svg+xml" href="static/brand/pushdm-icon-final.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+    :root {
+        --bg-canvas: #FAFAFA;
+        --bg-surface: #FFFFFF;
+        --bg-surface-subtle: #F4F4F5;
+        --border-color: #E4E4E7;
+        --border-hover: #D4D4D8;
+        --text-main: #09090B;
+        --text-muted: #71717A;
+        --text-subtle: #A1A1AA;
+        --badge-bg: #F4F4F5;
+        --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --green: #10B981;
+        --green-bg: #ECFDF5;
+        --green-border: #A7F3D0;
+    }
+
+    [data-theme="dark"] {
+        --bg-canvas: #09090B;
+        --bg-surface: #141417;
+        --bg-surface-subtle: #1F1F23;
+        --border-color: #27272A;
+        --border-hover: #3F3F46;
+        --text-main: #FAFAFA;
+        --text-muted: #A1A1AA;
+        --text-subtle: #71717A;
+        --badge-bg: #1F1F23;
+        --green: #10B981;
+        --green-bg: rgba(16, 185, 129, 0.12);
+        --green-border: rgba(16, 185, 129, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-x: hidden;
+        position: relative;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Ambient Subtle Grid */
+    body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: 
+            linear-gradient(to right, var(--border-color) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+        background-size: 48px 48px;
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .auth-shell {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 1060px;
+        min-height: 620px;
+        margin: 24px auto;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        display: flex;
+        overflow: hidden;
+        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Left Side: Clean Enterprise Form */
+    .auth-form-pane {
+        flex: 1;
+        padding: 44px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
+    }
+
+    .auth-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+    }
+
+    .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text-main);
+    }
+
+    .brand-icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .brand-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    .theme-toggle-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .theme-toggle-btn:hover {
+        color: var(--text-main);
+        border-color: var(--border-hover);
+        background: var(--bg-surface-subtle);
+    }
+
+    .auth-role-tabs {
+        display: flex;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 3px;
+        margin-bottom: 24px;
+        gap: 4px;
+    }
+
+    .auth-role-tab {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 7px 12px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .auth-role-tab.active {
+        background: var(--bg-surface);
+        color: var(--text-main);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .auth-header {
+        margin-bottom: 22px;
+    }
+
+    .auth-headline {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+    }
+
+    .auth-caption {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
+
+    .field-label-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .field-label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-main);
+    }
+
+    .field-input-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .auth-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.875rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .auth-input:focus {
+        border-color: var(--text-main);
+        box-shadow: 0 0 0 1px var(--text-main);
+    }
+
+    .btn-auth-primary {
+        width: 100%;
+        height: 40px;
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        border: 1px solid var(--text-main);
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: opacity 0.15s ease;
+    }
+    .btn-auth-primary:hover { opacity: 0.9; }
+
+    .auth-separator {
+        display: flex;
+        align-items: center;
+        margin: 18px 0;
+        color: var(--text-subtle);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .auth-separator::before, .auth-separator::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border-color);
+    }
+    .auth-separator span { padding: 0 10px; }
+
+    .btn-oauth {
+        width: 100%;
+        height: 38px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--text-main);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.15s ease;
+    }
+    .btn-oauth:hover {
+        border-color: var(--border-hover);
+        background: var(--bg-surface-subtle);
+    }
+
+    .auth-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-subtle);
+        margin-top: 24px;
+    }
+
+    /* RIGHT SIDE: Interactive Dual-Mode Showcase (Phone UI & Pipeline) */
+    .showcase-pane {
+        flex: 1.25;
+        background: var(--bg-canvas);
+        padding: 36px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .showcase-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 5;
+    }
+
+    .live-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--badge-bg);
+        border: 1px solid var(--border-color);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 8px var(--green);
+        animation: dotGlow 1.8s infinite;
+    }
+    @keyframes dotGlow {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    /* Switcher antara Phone UI vs Graph Pipeline */
+    .view-mode-tabs {
+        display: flex;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 2px;
+        gap: 2px;
+    }
+    .view-mode-tab {
+        background: transparent;
+        border: none;
+        padding: 4px 10px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .view-mode-tab.active {
+        background: var(--text-main);
+        color: var(--bg-canvas);
+    }
+
+    /* STAGE WRAPPER */
+    .stage-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+        position: relative;
+        z-index: 5;
+    }
+
+    /* 1. SMARTPHONE UI MOCKUP (Clean Native Instagram Light/Dark) */
+    .phone-device {
+        width: 290px;
+        height: 430px;
+        background: var(--bg-surface);
+        border-radius: 34px;
+        border: 8px solid #18181B;
+        box-shadow: 
+            0 0 0 1px rgba(255, 255, 255, 0.1),
+            0 20px 50px -15px rgba(0, 0, 0, 0.35);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Dynamic Island */
+    .phone-island {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 74px;
+        height: 16px;
+        background: #000000;
+        border-radius: 20px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6px;
+    }
+    .phone-lens { width: 5px; height: 5px; border-radius: 50%; background: #18181B; }
+    .phone-sensor { width: 3px; height: 3px; border-radius: 50%; background: #09090B; }
+
+    .phone-status-bar {
+        height: 32px;
+        padding: 6px 16px 0 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        z-index: 10;
+    }
+
+    .phone-app-header {
+        height: 38px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--bg-surface);
+    }
+    .phone-header-left { display: flex; align-items: center; gap: 7px; }
+    .phone-avatar {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        font-size: 9px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .phone-author-name { font-size: 10.5px; font-weight: 600; }
+    .phone-badge-active {
+        font-size: 8.5px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 10px;
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid var(--green-border);
+    }
+
+    .phone-screen-body {
+        flex: 1;
+        position: relative;
+        background: var(--bg-surface-subtle);
+        overflow: hidden;
+    }
+
+    /* Scene 1: Instagram Post */
+    .scene-feed {
+        position: absolute;
+        inset: 0;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .feed-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px;
+    }
+    .feed-tag {
+        font-size: 8px;
+        font-weight: 700;
+        color: var(--text-subtle);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+    }
+    .feed-title {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-bottom: 6px;
+    }
+    .feed-cta-pill {
+        background: var(--bg-surface-subtle);
+        border-left: 2px solid var(--text-main);
+        padding: 5px 7px;
+        font-size: 9.5px;
+        font-weight: 500;
+        border-radius: 0 4px 4px 0;
+    }
+    .feed-meta {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+        font-size: 9px;
+        color: var(--text-muted);
+    }
+
+    .comments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .user-comment-item {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 7px 8px;
+        font-size: 10px;
+        animation: fadeIn 0.3s ease;
+    }
+    .comment-user { font-weight: 600; margin-bottom: 2px; }
+    .comment-msg { color: var(--text-muted); }
+    .bot-auto-reply {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px dashed var(--border-color);
+        font-size: 9px;
+        color: var(--green);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* Scene 2: Instagram Direct Message (DM) */
+    .scene-dm {
+        position: absolute;
+        inset: 0;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 6px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+    }
+    .scene-dm.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+    .dm-bubble-user {
+        align-self: flex-end;
+        background: var(--bg-surface);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 10px 10px 2px 10px;
+        padding: 6px 9px;
+        font-size: 10px;
+        max-width: 80%;
+    }
+    .dm-card-bot {
+        align-self: flex-start;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 10px 10px 10px 2px;
+        padding: 8px 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        max-width: 92%;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .dm-bot-title { font-size: 10px; font-weight: 600; }
+    .dm-bot-text { font-size: 9.5px; color: var(--text-muted); line-height: 1.35; }
+    .dm-action-btn {
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        font-size: 9px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        margin-top: 2px;
+    }
+    .dm-follow-tag {
+        font-size: 8.5px;
+        color: var(--green);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .phone-home-bar {
+        width: 80px;
+        height: 3px;
+        background: var(--border-color);
+        border-radius: 3px;
+        margin: 6px auto 4px auto;
+    }
+
+    /* 2. PIPELINE GRAPH VIEW (Modern B2B Dispatch Engine) */
+    .pipeline-view {
+        width: 100%;
+        max-width: 360px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+    }
+    .pipeline-view.active { display: flex; }
+
+    .pipe-step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        opacity: 0.4;
+        transition: all 0.3s ease;
+    }
+    .pipe-step-item.active { opacity: 1; }
+    .pipe-step-item.completed { opacity: 0.85; }
+
+    .pipe-step-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+    .pipe-step-item.active .pipe-step-icon {
+        border-color: var(--text-main);
+        background: var(--badge-bg);
+    }
+    .pipe-step-item.completed .pipe-step-icon {
+        border-color: var(--green);
+        background: var(--green-bg);
+        color: var(--green);
+    }
+
+    .pipe-step-body {
+        flex: 1;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 8px 10px;
+    }
+    .pipe-step-label {
+        font-size: 9px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+    }
+    .pipe-step-desc {
+        font-size: 10.5px;
+        font-weight: 500;
+        margin-top: 2px;
+    }
+
+    /* Bottom Info Strip */
+    .showcase-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-color);
+        padding-top: 14px;
+        z-index: 5;
+    }
+    .scenario-btn-group {
+        display: flex;
+        gap: 4px;
+    }
+    .scenario-btn {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.6875rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .scenario-btn.active {
+        color: var(--text-main);
+        border-color: var(--text-muted);
+    }
+
+    /* Toast Notification */
+    .auth-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(50px);
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        opacity: 0;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+        z-index: 100;
+    }
+    .auth-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+</head>
+<body>
+
+    <div class="auth-shell">
+        <!-- Left Side: Form Auth -->
+        <main class="auth-form-pane">
+            <div class="auth-brand-row">
+                <a href="/" class="brand-link">
+                    <div class="brand-icon">
+                        <img src="static/brand/pushdm-icon-final.svg" alt="PushDM" width="26" height="26">
+                    </div>
+                    <span class="brand-name">PushDM</span>
+                </a>
+
+                <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <div>
+                <div class="auth-role-tabs">
+                    <button type="button" class="auth-role-tab active" id="tab-main" onclick="selectRole('main')">Main Workspace</button>
+                    <button type="button" class="auth-role-tab" id="tab-operator" onclick="selectRole('operator')">Operator Portal</button>
+                </div>
+
+                <div class="auth-header">
+                    <h1 class="auth-headline" id="title-headline">Welcome back</h1>
+                    <p class="auth-caption" id="title-caption">Sign in to manage your automated Instagram DM funnels.</p>
+                </div>
+
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    <div style="margin-bottom: 14px;">
+                        <label class="field-label" id="label-email" for="email">Work Email</label>
+                        <div class="field-input-box" style="margin-top: 6px;">
+                            <input type="email" id="email" class="auth-input" value="arsyad@aarsydesign.com" required autocomplete="username">
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <div class="field-label-group">
+                            <label class="field-label" for="password">Password</label>
+                            <a href="#" style="font-size:0.75rem; color:var(--text-muted); text-decoration:none;" onclick="showToast('Password reset link sent')">Forgot?</a>
+                        </div>
+                        <div class="field-input-box">
+                            <input type="password" id="password" class="auth-input" value="••••••••••••" required autocomplete="current-password">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-auth-primary" id="btn-submit">
+                        <span>Continue to Workspace</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                </form>
+
+                <div class="auth-separator"><span>Or connect with</span></div>
+
+                <button type="button" class="btn-oauth" onclick="handleMetaOAuth()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/>
+                    </svg>
+                    <span>Official Meta Business Login</span>
+                </button>
+            </div>
+
+            <footer class="auth-footer">
+                <span>© 2026 Aarsy Digital Media</span>
+                <span style="font-family:var(--font-mono);">v1.0.0</span>
+            </footer>
+        </main>
+
+        <!-- Right Side: Kinetic Showcase (Phone UI & Graph Pipeline) -->
+        <section class="showcase-pane">
+            <div class="showcase-header">
+                <div class="live-status-pill">
+                    <span class="live-dot"></span>
+                    <span id="showcase-status-badge">Live Automation • Active</span>
+                </div>
+
+                <div class="view-mode-tabs">
+                    <button type="button" class="view-mode-tab active" id="tab-view-phone" onclick="setViewMode('phone')">Phone UI</button>
+                    <button type="button" class="view-mode-tab" id="tab-view-pipe" onclick="setViewMode('pipe')">Graph Pipeline</button>
+                </div>
+            </div>
+
+            <div class="stage-wrapper">
+                <!-- 1. PHONE UI VIEW -->
+                <div class="phone-device" id="phone-device">
+                    <div class="phone-island">
+                        <div class="phone-lens"></div>
+                        <div class="phone-sensor"></div>
+                    </div>
+
+                    <div class="phone-status-bar">
+                        <span>09:41</span>
+                        <span style="display:flex;gap:3px;align-items:center;">
+                            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 21l3.46-.91C9.28 20.64 10.6 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                            5G
+                        </span>
+                    </div>
+
+                    <div class="phone-app-header">
+                        <div class="phone-header-left">
+                            <div class="phone-avatar">P</div>
+                            <div class="phone-author-name" id="sim-app-title">Instagram Feed</div>
+                        </div>
+                        <div class="phone-badge-active" id="sim-badge-mode">AUTOMATION ON</div>
+                    </div>
+
+                    <div class="phone-screen-body">
+                        <!-- Scene 1: Feed Reel Post -->
+                        <div class="scene-feed" id="scene-feed">
+                            <div class="feed-card">
+                                <div class="feed-tag" id="sim-post-tag">REELS #1024</div>
+                                <div class="feed-title" id="sim-post-title">Mastering AI Coding & Automation</div>
+                                <div class="feed-cta-pill" id="sim-post-cta">Comment "LINK" for module access</div>
+                                <div class="feed-meta">
+                                    <span>❤️ 2.4k</span>
+                                    <span>💬 412</span>
+                                    <span>↗️ 128</span>
+                                </div>
+                            </div>
+
+                            <div class="comments-list">
+                                <div class="user-comment-item" id="sim-user-comment" style="display:none;">
+                                    <div class="comment-user" id="sim-comment-author">@prospect_alex</div>
+                                    <div class="comment-msg" id="sim-comment-text">LINK please! 🚀</div>
+                                    <div class="bot-auto-reply" id="sim-bot-reply" style="display:none;">
+                                        <span>✓ Replied: "Check your DMs! 📩"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scene 2: DM View -->
+                        <div class="scene-dm" id="scene-dm">
+                            <div class="dm-bubble-user" id="sim-dm-user-bubble">LINK please! 🚀</div>
+                            <div class="dm-card-bot">
+                                <div style="display:flex;align-items:center;gap:5px;">
+                                    <div style="width:14px;height:14px;background:var(--text-main);border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--bg-canvas);font-size:7px;font-weight:700;">P</div>
+                                    <span class="dm-bot-title">PushDM Official</span>
+                                </div>
+                                <div class="dm-bot-text" id="sim-dm-body">Hey Alex! Here is your exclusive access module & download link:</div>
+                                <button class="dm-action-btn" type="button">
+                                    <span>Open Module Link</span>
+                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                </button>
+                                <div class="dm-follow-tag">
+                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                                    Follow-Gate: Verified ✓
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phone-home-bar"></div>
+                </div>
+
+                <!-- 2. PIPELINE GRAPH VIEW -->
+                <div class="pipeline-view" id="pipeline-view">
+                    <div class="pipe-step-item active" id="pipe-node-1">
+                        <div class="pipe-step-icon">💬</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>1. Webhook Recv</span><span style="font-family:var(--font-mono);">12ms</span></div>
+                            <div class="pipe-step-desc">Comment: "@alex: LINK"</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-2">
+                        <div class="pipe-step-icon">⚡</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>2. Rule Engine</span><span style="font-family:var(--font-mono);">48ms</span></div>
+                            <div class="pipe-step-desc">Match "LINK" • Follower Verified</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-3">
+                        <div class="pipe-step-icon">📢</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>3. Public Reply</span><span style="font-family:var(--font-mono);">84ms</span></div>
+                            <div class="pipe-step-desc">"Check your DMs! 🚀"</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-4">
+                        <div class="pipe-step-icon">📩</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>4. Direct Message</span><span style="font-family:var(--font-mono);">128ms</span></div>
+                            <div class="pipe-step-desc">Delivered via Meta Graph API</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="showcase-footer">
+                <div class="scenario-btn-group">
+                    <button type="button" class="scenario-btn active" id="sc-reels" onclick="setScenario('reels')">Reels</button>
+                    <button type="button" class="scenario-btn" id="sc-threads" onclick="setScenario('threads')">Threads</button>
+                    <button type="button" class="scenario-btn" id="sc-promo" onclick="setScenario('promo')">Flash Sale</button>
+                </div>
+                <div style="font-family:var(--font-mono);font-size:0.6875rem;">LATENCY: ~128ms</div>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast-el" class="auth-toast">Notification</div>
+
+    <script>
+        // Init theme
+        (function() {
+            const saved = localStorage.getItem('pushchat_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('pushchat_theme', next);
+            showToast(`Theme switched to ${next} mode`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-el');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // View Mode Switcher: Phone UI vs Graph Pipeline
+        let currentView = 'phone';
+        function setViewMode(mode) {
+            currentView = mode;
+            document.getElementById('tab-view-phone').classList.toggle('active', mode === 'phone');
+            document.getElementById('tab-view-pipe').classList.toggle('active', mode === 'pipe');
+            document.getElementById('phone-device').style.display = mode === 'phone' ? 'flex' : 'none';
+            document.getElementById('pipeline-view').classList.toggle('active', mode === 'pipe');
+            showToast(`View: ${mode === 'phone' ? 'Native Phone Simulation' : 'Graph Pipeline'}`);
+        }
+
+        // Scenarios Data
+        const scenarios = {
+            reels: {
+                tag: "REELS #1024",
+                title: "Mastering AI Coding & Automation",
+                cta: "Comment \"LINK\" for module access",
+                user: "@prospect_alex",
+                comment: "LINK please! 🚀",
+                reply: "Check your DMs! 📩",
+                dmBody: "Hey Alex! Here is your exclusive access module & download link:"
+            },
+            threads: {
+                tag: "THREADS #409",
+                title: "B2B Cold Outreach Playbook",
+                cta: "Reply \"PROMO\" for the blueprint",
+                user: "@growth_sarah",
+                comment: "PROMO min!",
+                reply: "Sent to your inbox privat!",
+                dmBody: "Hi Sarah! Here is the $50k B2B Cold Outreach Blueprint:"
+            },
+            promo: {
+                tag: "FLASH SALE",
+                title: "Weekend Clearance 50% Off",
+                cta: "Type \"KUPON\" for instant voucher",
+                user: "@budi_santoso",
+                comment: "KUPON mau checkout!",
+                reply: "Voucher siap di inbox kamu!",
+                dmBody: "Halo Budi! Kupon diskon 50% kamu: GAJIAN50 (Aktif 24 Jam)"
+            }
+        };
+
+        let currentScenario = 'reels';
+        function setScenario(sc) {
+            currentScenario = sc;
+            document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`sc-${sc}`);
+            if (btn) btn.classList.add('active');
+
+            const data = scenarios[sc];
+            document.getElementById('sim-post-tag').textContent = data.tag;
+            document.getElementById('sim-post-title').textContent = data.title;
+            document.getElementById('sim-post-cta').textContent = data.cta;
+            document.getElementById('sim-comment-author').textContent = data.user;
+            document.getElementById('sim-comment-text').textContent = data.comment;
+            document.getElementById('sim-dm-user-bubble').textContent = data.comment;
+            document.getElementById('sim-dm-body').textContent = data.dmBody;
+
+            // Reset simulation loop
+            animStep = 0;
+        }
+
+        // Continuous Live Animation Loop
+        let animStep = 0;
+        const sceneFeed = document.getElementById('scene-feed');
+        const sceneDm = document.getElementById('scene-dm');
+        const userComment = document.getElementById('sim-user-comment');
+        const botReply = document.getElementById('sim-bot-reply');
+        const appTitle = document.getElementById('sim-app-title');
+
+        function runAnimationCycle() {
+            if (animStep === 0) {
+                // Initial State: Feed Post
+                sceneFeed.style.opacity = '1';
+                sceneDm.classList.remove('active');
+                userComment.style.display = 'none';
+                botReply.style.display = 'none';
+                appTitle.textContent = 'Instagram Feed';
+
+                // Pipeline reset
+                updatePipelineNodes(1);
+
+                animStep = 1;
+                setTimeout(runAnimationCycle, 1000);
+            } else if (animStep === 1) {
+                // User enters comment
+                userComment.style.display = 'block';
+                updatePipelineNodes(2);
+                animStep = 2;
+                setTimeout(runAnimationCycle, 1200);
+            } else if (animStep === 2) {
+                // Bot public reply triggers
+                botReply.style.display = 'flex';
+                updatePipelineNodes(3);
+                animStep = 3;
+                setTimeout(runAnimationCycle, 1400);
+            } else if (animStep === 3) {
+                // Switch to DM scene
+                sceneFeed.style.opacity = '0';
+                setTimeout(() => {
+                    sceneDm.classList.add('active');
+                    appTitle.textContent = 'Direct Messages';
+                }, 200);
+                updatePipelineNodes(4);
+                animStep = 4;
+                setTimeout(runAnimationCycle, 3000);
+            } else if (animStep === 4) {
+                // Loop back
+                animStep = 0;
+                setTimeout(runAnimationCycle, 600);
+            }
+        }
+
+        function updatePipelineNodes(activeNode) {
+            for (let i = 1; i <= 4; i++) {
+                const node = document.getElementById(`pipe-node-${i}`);
+                if (!node) continue;
+                if (i < activeNode) {
+                    node.className = 'pipe-step-item completed';
+                } else if (i === activeNode) {
+                    node.className = 'pipe-step-item active';
+                } else {
+                    node.className = 'pipe-step-item';
+                }
+            }
+        }
+
+        setTimeout(runAnimationCycle, 600);
+
+        // Auth Logic
+        function selectRole(role) {
+            document.getElementById('tab-main').classList.toggle('active', role === 'main');
+            document.getElementById('tab-operator').classList.toggle('active', role === 'operator');
+            const h = document.getElementById('title-headline');
+            const c = document.getElementById('title-caption');
+            const email = document.getElementById('email');
+
+            if (role === 'main') {
+                h.textContent = 'Welcome back';
+                c.textContent = 'Sign in to manage your automated Instagram DM funnels.';
+                email.value = 'arsyad@aarsydesign.com';
+            } else {
+                h.textContent = 'Operator Portal';
+                c.textContent = 'Restricted access for inbox response operators & agents.';
+                email.value = 'operator@aarsydesign.com';
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit');
+            btn.innerHTML = '<span>Verifying credentials...</span>';
+            btn.style.opacity = '0.7';
+            setTimeout(() => {
+                showToast('Authentication successful. Redirecting...');
+                window.location.href = '/app';
+            }, 600);
+        }
+
+        function handleMetaOAuth() {
+            showToast('Redirecting to Official Meta OAuth Handshake...');
+            setTimeout(() => {
+                window.location.href = '/app';
+            }, 800);
+        }
+    </script>
+</body>
+</html>

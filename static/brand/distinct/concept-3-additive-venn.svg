@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="c3_bg" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </radialGradient>
+    <linearGradient id="c3_cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="c3_amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="url(#c3_bg)"/>
+  <rect width="508" height="508" x="2" y="2" rx="118" fill="none" stroke="#1E293B" stroke-width="2"/>
+
+  <!-- Left Bubble: Comment (Cyan) with tail pointing bottom-left -->
+  <g>
+    <path d="M 210 150
+             A 105 105 0 0 0 105 255
+             C 105 285, 120 315, 140 335
+             L 115 375
+             C 110 383, 120 390, 128 385
+             L 175 352
+             A 105 105 0 0 0 210 360
+             A 105 105 0 0 0 315 255
+             A 105 105 0 0 0 210 150 Z"
+          fill="url(#c3_cyan)"
+          opacity="0.88"/>
+
+    <!-- Right Bubble: Private DM (Coral) with tail pointing bottom-right -->
+    <path d="M 302 150
+             A 105 105 0 0 1 407 255
+             C 407 285, 392 315, 372 335
+             L 397 375
+             C 402 383, 392 390, 384 385
+             L 337 352
+             A 105 105 0 0 1 302 360
+             A 105 105 0 0 1 197 255
+             A 105 105 0 0 1 302 150 Z"
+          fill="url(#c3_amber)"
+          style="mix-blend-mode: screen;"
+          opacity="0.88"/>
+
+    <!-- Center Bridge: Two minimalist connection pills (The Smart Link) -->
+    <rect x="236" y="235" width="40" height="12" rx="6" fill="#FFFFFF"/>
+    <rect x="246" y="263" width="20" height="12" rx="6" fill="#FFFFFF"/>
+  </g>
+</svg>

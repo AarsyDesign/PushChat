@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380">
+  <defs>
+    <linearGradient id="lockupCobalt" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="380" fill="#090A0F"/>
+
+  <!-- Left Emblem -->
+  <g transform="translate(60, 40) scale(0.6)">
+    <path d="M 148 116 L 288 116 C 368 116, 424 168, 424 240 C 424 312, 368 364, 288 364 L 220 364 L 172 404 C 164 411, 152 405, 152 395 L 152 364 L 148 364 C 126 364, 108 346, 108 324 L 108 156 C 108 134, 126 116, 148 116 Z"
+          fill="url(#lockupCobalt)"/>
+    <path d="M 194 186 L 278 186 C 316 186, 344 210, 344 240 C 344 270, 316 294, 278 294 L 194 294 C 183 294, 174 285, 174 274 L 174 206 C 174 195, 183 186, 194 186 Z"
+          fill="#090A0F"/>
+  </g>
+
+  <!-- Clean Vertical Hairline -->
+  <line x1="380" y1="110" x2="380" y2="270" stroke="#1E2330" stroke-width="2"/>
+
+  <!-- Clean Wordmark (No monospaced slop, no cheesy tracking) -->
+  <g transform="translate(430, 0)">
+    <text x="0" y="200" 
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" 
+          font-size="88" 
+          font-weight="700" 
+          letter-spacing="-1.5" 
+          fill="#FFFFFF">Push<tspan fill="#3B82F6">DM</tspan></text>
+    
+    <text x="4" y="248" 
+          font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
+          font-size="16" 
+          font-weight="500" 
+          letter-spacing="4" 
+          fill="#64748B">META COMMENT-TO-DM AUTOMATION</text>
+  </g>
+</svg>

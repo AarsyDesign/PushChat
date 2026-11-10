@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <!-- Outer Squircle Tile -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+
+  <!-- Back Bubble (Public Comment) - Outlined geometry with 10px cut -->
+  <path d="M 62 82 C 62 68 74 58 88 58 H 168 C 182 58 194 68 194 82 V 118 C 194 132 182 142 168 142 H 144 L 126 156 C 122 159 116 156 116 151 V 142 H 88 C 74 142 62 132 62 118 Z" 
+        fill="#FFFFFF"/>
+
+  <!-- Cutout window inside back bubble -->
+  <rect x="90" y="84" width="76" height="28" rx="14" fill="#111111"/>
+
+  <!-- Front Bubble (Automated DM) with crisp #111111 gap stroke -->
+  <path d="M 88 126 C 88 114 98 104 110 104 H 176 C 188 104 198 114 198 126 V 158 C 198 170 188 180 176 180 H 162 V 194 C 162 199 156 202 152 199 L 134 180 H 110 C 98 180 88 170 88 158 Z" 
+        fill="#FFFFFF" 
+        stroke="#111111" 
+        stroke-width="10" 
+        stroke-linejoin="round"/>
+</svg>

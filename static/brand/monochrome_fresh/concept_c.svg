@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <g transform="translate(18, 12)">
+    <!-- Sayap Utama -->
+    <path d="M 44 116 L 194 48 L 126 198 L 96 142 Z" fill="#FFFFFF"/>
+    <!-- Bayangan/Lipatan Dalam dengan Garis Celah Hitam 10px -->
+    <path d="M 194 48 L 96 142 L 138 142 Z" fill="#FFFFFF" stroke="#111111" stroke-width="10" stroke-linejoin="round"/>
+  </g>
+</svg>

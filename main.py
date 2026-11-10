@@ -16,6 +16,11 @@ from database import (
 
 app = FastAPI(title="PushDM Engine", version="1.0.0")
 
+# Mount static files folder
+static_dir = os.path.join(os.path.dirname(__file__), "static")
+if os.path.exists(static_dir):
+    app.mount("/static", StaticFiles(directory=static_dir), name="static")
+
 VERIFY_TOKEN = os.getenv("META_VERIFY_TOKEN", "pushdm_meta_verify_2026")
 
 @app.on_event("startup")

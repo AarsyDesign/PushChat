@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="c4_bg" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#1E2330"/>
+      <stop offset="100%" stop-color="#0A0C10"/>
+    </radialGradient>
+    <linearGradient id="c4_silver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="c4_accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="120" fill="url(#c4_bg)"/>
+  <rect width="508" height="508" x="2" y="2" rx="118" fill="none" stroke="#334155" stroke-width="2"/>
+
+  <g transform="translate(15, 0)">
+    <!-- Backbone of 'D' (Left Bar with rounded ends) -->
+    <rect x="110" y="130" width="48" height="252" rx="24" fill="url(#c4_silver)"/>
+
+    <!-- Curve of 'D' featuring a sharp, classy chat tail at bottom -->
+    <path d="M 158 130
+             L 240 130
+             C 325 130, 395 185, 395 256
+             C 395 320, 340 370, 265 380
+             L 295 415
+             C 299 420, 292 426, 286 421
+             L 230 382
+             L 158 382 Z"
+          fill="url(#c4_silver)"/>
+
+    <!-- Inner Hollow of 'D' -->
+    <path d="M 158 178
+             L 235 178
+             C 285 178, 335 210, 335 256
+             C 335 302, 285 334, 235 334
+             L 158 334 Z"
+          fill="#0A0C10"/>
+
+    <!-- Elegant Forward Slash / Automation Chevron in Electric Iris -->
+    <path d="M 235 210 L 285 256 L 235 302"
+          fill="none"
+          stroke="url(#c4_accent)"
+          stroke-width="20"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+  </g>
+</svg>

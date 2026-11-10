@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interactive Automation Pipeline Simulation</title>
+<style>
+  :root {
+    --bg-canvas: #09090b;
+    --card-bg: #141417;
+    --border: #27272a;
+    --border-subtle: #1f1f23;
+    --text-main: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --text-subtle: #71717a;
+    --accent: #ffffff;
+    --accent-glow: rgba(255, 255, 255, 0.15);
+    --badge-bg: rgba(255, 255, 255, 0.06);
+    --green: #10b981;
+    --green-bg: rgba(16, 185, 129, 0.1);
+  }
+
+  [data-theme="light"] {
+    --bg-canvas: #fafafa;
+    --card-bg: #ffffff;
+    --border: #e4e4e7;
+    --border-subtle: #f4f4f5;
+    --text-main: #09090b;
+    --text-muted: #71717a;
+    --text-subtle: #a1a1aa;
+    --accent: #09090b;
+    --accent-glow: rgba(9, 9, 11, 0.08);
+    --badge-bg: #f4f4f5;
+    --green: #059669;
+    --green-bg: rgba(5, 150, 105, 0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg-canvas); color: var(--text-main); padding: 24px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+  .pipeline-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pipe-title-box { display: flex; align-items: center; gap: 8px; }
+  .pipe-live-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+  .pipe-title { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; }
+  .pipe-badge {
+    font-size: 0.6875rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 8px;
+    background: var(--badge-bg);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-muted);
+  }
+
+  /* Interactive Pipeline Nodes */
+  .pipe-track {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+  }
+
+  /* Connecting vertical line */
+  .pipe-track::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    left: 19px;
+    width: 2px;
+    background: var(--border);
+    z-index: 1;
+  }
+
+  .pipe-progress-line {
+    position: absolute;
+    top: 24px;
+    left: 19px;
+    width: 2px;
+    height: 0%;
+    background: var(--accent);
+    z-index: 2;
+    transition: height 0.4s ease;
+  }
+
+  .pipe-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    position: relative;
+    z-index: 3;
+    opacity: 0.4;
+    transform: translateY(4px);
+    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .pipe-step.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pipe-step.completed {
+    opacity: 0.85;
+    transform: translateY(0);
+  }
+
+  .pipe-icon-wrapper {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+
+  .pipe-step.active .pipe-icon-wrapper {
+    border-color: var(--accent);
+    background: var(--badge-bg);
+    box-shadow: 0 0 16px var(--accent-glow);
+    transform: scale(1.05);
+  }
+
+  .pipe-step.completed .pipe-icon-wrapper {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+
+  .pipe-content {
+    flex: 1;
+    background: var(--bg-canvas);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: all 0.3s ease;
+  }
+
+  .pipe-step.active .pipe-content {
+    border-color: var(--accent);
+    box-shadow: 0 4px 20px -8px rgba(0,0,0,0.2);
+  }
+
+  .pipe-step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .pipe-step-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+  .pipe-step.active .pipe-step-name { color: var(--text-main); }
+
+  .pipe-step-time {
+    font-size: 0.6875rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--text-subtle);
+  }
+
+  .pipe-step-desc {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--text-main);
+  }
+
+  /* Live Action Box Inside Steps */
+  .pipe-action-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pipe-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--badge-bg);
+    border: 1px solid var(--border);
+    font-size: 0.6875rem;
+  }
+
+  /* Meta Footer */
+  .pipe-footer {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+  }
+
+  .pipe-speed {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pipe-speed-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    color: var(--green);
+  }
+</style>
+</head>
+<body>
+
+<div class="pipeline-card">
+  <div class="pipe-header">
+    <div class="pipe-title-box">
+      <div class="pipe-live-dot"></div>
+      <div class="pipe-title">Live Dispatch Engine</div>
+    </div>
+    <div class="pipe-badge" id="pipe-status-text">DISPATCHING 0/4</div>
+  </div>
+
+  <div class="pipe-track">
+    <div class="pipe-progress-line" id="progress-line"></div>
+
+    <!-- Step 1: User Comment -->
+    <div class="pipe-step active" id="step-1">
+      <div class="pipe-icon-wrapper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-step-head">
+          <span class="pipe-step-name">1. Instagram Reel Comment</span>
+          <span class="pipe-step-time" id="time-1">0ms</span>
+        </div>
+        <div class="pipe-step-desc">Prospect comments on Reel #1024</div>
+        <div class="pipe-action-box">
+          <span>@alex_growth: <strong>"LINK"</strong></span>
+          <span class="pipe-tag">Webhook Recv</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Graph API Rule Match -->
+    <div class="pipe-step" id="step-2">
+      <div class="pipe-icon-wrapper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-step-head">
+          <span class="pipe-step-name">2. Rule Engine & Follow Gate</span>
+          <span class="pipe-step-time" id="time-2">--</span>
+        </div>
+        <div class="pipe-step-desc">Keyword matched & account status verified</div>
+        <div class="pipe-action-box">
+          <span>Trigger: <strong>"LINK"</strong></span>
+          <span class="pipe-tag" style="color:var(--green)">Follower: YES ✓</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Instant Public Reply -->
+    <div class="pipe-step" id="step-3">
+      <div class="pipe-icon-wrapper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-step-head">
+          <span class="pipe-step-name">3. Algorithmic Public Reply</span>
+          <span class="pipe-step-time" id="time-3">--</span>
+        </div>
+        <div class="pipe-step-desc">Instant reply to maximize post virality</div>
+        <div class="pipe-action-box">
+          <span>"Check your DMs @alex_growth! 🚀"</span>
+          <span class="pipe-tag">Published</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4: Private DM Handshake -->
+    <div class="pipe-step" id="step-4">
+      <div class="pipe-icon-wrapper">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </div>
+      <div class="pipe-content">
+        <div class="pipe-step-head">
+          <span class="pipe-step-name">4. Direct Message Delivered</span>
+          <span class="pipe-step-time" id="time-4">--</span>
+        </div>
+        <div class="pipe-step-desc">Personalized payload with button link</div>
+        <div class="pipe-action-box">
+          <span>Button CTA: <strong>[ Access Link ]</strong></span>
+          <span class="pipe-tag" style="color:var(--green)">Delivered</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pipe-footer">
+    <div class="pipe-speed">
+      <span>Total Pipeline Latency:</span>
+      <span class="pipe-speed-val" id="total-latency">128ms</span>
+    </div>
+    <div style="font-family:ui-monospace,monospace;">META GRAPH v26.0</div>
+  </div>
+</div>
+
+<script>
+  let step = 1;
+  const progressLine = document.getElementById('progress-line');
+  const statusText = document.getElementById('pipe-status-text');
+
+  function updatePipeline() {
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById(`step-${i}`);
+      const timeEl = document.getElementById(`time-${i}`);
+      if (i < step) {
+        el.className = 'pipe-step completed';
+      } else if (i === step) {
+        el.className = 'pipe-step active';
+        if (i === 1) timeEl.textContent = '12ms';
+        if (i === 2) timeEl.textContent = '48ms';
+        if (i === 3) timeEl.textContent = '84ms';
+        if (i === 4) timeEl.textContent = '128ms';
+      } else {
+        el.className = 'pipe-step';
+        timeEl.textContent = '--';
+      }
+    }
+
+    // Update progress height
+    const heights = ['0%', '33%', '66%', '100%'];
+    progressLine.style.height = heights[step - 1];
+    statusText.textContent = `STEP ${step} OF 4`;
+
+    step++;
+    if (step > 4) {
+      setTimeout(() => {
+        step = 1;
+        updatePipeline();
+      }, 2500);
+    } else {
+      setTimeout(updatePipeline, 1400);
+    }
+  }
+
+  setTimeout(updatePipeline, 1000);
+</script>
+</body>
+</html>

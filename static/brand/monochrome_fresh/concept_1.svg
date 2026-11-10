@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <!-- Balon Chat Solid -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="
+    M 56 64
+    C 56 50.745 66.745 40 80 40
+    H 176
+    C 189.255 40 200 50.745 200 64
+    V 152
+    C 200 165.255 189.255 176 176 176
+    H 104
+    L 66 208
+    C 60 213 52 208.7 52 201
+    V 173
+    C 53.5 171.5 56 167 56 160
+    Z
+    M 100 84
+    L 142 108
+    L 100 132
+    Z
+    M 134 84
+    L 176 108
+    L 134 132
+    Z
+  " fill="#FFFFFF"/>
+</svg>

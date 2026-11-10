@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <!-- Outer Squircle Tile -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+
+  <!-- P Body where the counter is a clean message window and the loop has an elegant chat pointer -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M 64 74 C 64 63.95 72.05 56 82 56 H 152 C 176.3 56 196 75.7 196 100 C 196 124.3 176.3 144 152 144 H 132 L 110 162 C 106 165 102 163 102 158 V 144 H 102 V 188 C 102 197.95 93.95 206 84 206 C 74.05 206 66 197.95 66 188 L 64 74 Z M 102 88 V 120 H 146 C 152.6 120 158 114.6 158 108 C 158 101.4 152.6 96 146 96 L 146 88 H 102 Z" fill="#FFFFFF"/>
+
+  <!-- Floating DM Spark / Square Accent in the top right -->
+  <rect x="174" y="44" width="36" height="36" rx="13" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+</svg>

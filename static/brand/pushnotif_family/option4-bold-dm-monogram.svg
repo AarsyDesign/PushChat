@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <!-- Outer Squircle Tile -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+
+  <!-- Left Stem 'P' -->
+  <rect x="58" y="56" width="38" height="144" rx="19" fill="#FFFFFF"/>
+
+  <!-- Main Speech Bubble forming the Loop of 'P' and body of 'D' -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M 94 56 H 152 C 178 56 198 76 198 102 C 198 128 178 148 152 148 H 122 L 102 166 C 98 169 94 167 94 162 V 56 Z M 122 86 H 146 C 156 86 164 93 164 102 C 164 111 156 118 146 118 H 122 V 86 Z" fill="#FFFFFF"/>
+
+  <!-- Sister Accent: Floating DM indicator in top right -->
+  <rect x="174" y="44" width="36" height="36" rx="13" fill="#FFFFFF" stroke="#111111" stroke-width="10"/>
+</svg>

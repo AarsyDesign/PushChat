@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Preview Modern Live Mockup</title>
+<style>
+  :root {
+    --bg-canvas: #FAFAFA;
+    --border: #E4E4E7;
+    --border-subtle: #F4F4F5;
+    --text-main: #09090B;
+    --text-muted: #71717A;
+    --text-subtle: #A1A1AA;
+    --green: #10B981;
+    --blue: #0095F6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F4F4F5; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+
+  /* Titanium Smartphone Frame */
+  .preview-phone-device {
+    width: 320px;
+    height: 520px;
+    background: #FFFFFF;
+    border-radius: 40px;
+    border: 9px solid #18181B;
+    box-shadow: 
+      0 0 0 1px #3F3F46,
+      0 25px 60px -15px rgba(0, 0, 0, 0.25),
+      0 0 30px rgba(0, 0, 0, 0.05);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Dynamic Island */
+  .device-island {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 18px;
+    background: #000000;
+    border-radius: 20px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px;
+  }
+  .island-lens { width: 6px; height: 6px; border-radius: 50%; background: #18181B; }
+  .island-sensor { width: 4px; height: 4px; border-radius: 50%; background: #09090B; }
+
+  /* Device Top Status Bar */
+  .device-status-bar {
+    height: 38px;
+    padding: 8px 18px 0 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-main);
+    z-index: 10;
+  }
+
+  /* App Header */
+  .device-app-header {
+    height: 44px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle);
+    background: #FFFFFF;
+  }
+  .device-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .device-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #09090B;
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .device-author-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  .device-badge-live {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: #ECFDF5;
+    color: #059669;
+    border: 1px solid #A7F3D0;
+  }
+
+  /* Screen Area */
+  .device-screen-body {
+    flex: 1;
+    position: relative;
+    background: #FAFAFA;
+    overflow: hidden;
+  }
+
+  /* Scene 1: Instagram Reel View */
+  .scene-feed {
+    position: absolute;
+    inset: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .feed-post-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+  }
+  .feed-tag {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-subtle);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .feed-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-main);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .feed-cta-banner {
+    background: #F4F4F5;
+    border-left: 3px solid #09090B;
+    padding: 6px 8px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-main);
+    border-radius: 0 4px 4px 0;
+  }
+  .feed-stats {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Comments Area */
+  .comments-stream {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .comment-bubble {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 10.5px;
+    animation: fadeIn 0.3s ease;
+  }
+  .comment-author { font-weight: 600; color: var(--text-main); margin-bottom: 2px; }
+  .comment-text { color: var(--text-muted); }
+  .comment-bot-reply {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    font-size: 10px;
+    color: #059669;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Scene 2: Instagram Direct Message (DM) View */
+  .scene-dm {
+    position: absolute;
+    inset: 0;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+  }
+  .scene-dm.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .dm-msg-user {
+    align-self: flex-end;
+    background: #F4F4F5;
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 2px 12px;
+    padding: 7px 10px;
+    font-size: 11px;
+    max-width: 80%;
+  }
+  .dm-card-bot {
+    align-self: flex-start;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 12px 12px 12px 2px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dm-bot-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .dm-bot-title { font-size: 11px; font-weight: 600; color: var(--text-main); }
+  .dm-bot-text { font-size: 10.5px; color: var(--text-muted); line-height: 1.35; }
+  .dm-btn-cta {
+    background: #09090B;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .dm-follow-tag {
+    font-size: 9px;
+    color: #059669;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+  }
+
+  /* Bottom Home Indicator */
+  .device-home-bar {
+    width: 96px;
+    height: 4px;
+    background: #D4D4D8;
+    border-radius: 4px;
+    margin: 8px auto 6px auto;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="preview-phone-device">
+  <div class="device-island">
+    <div class="island-lens"></div>
+    <div class="island-sensor"></div>
+  </div>
+
+  <div class="device-status-bar">
+    <span>09:41</span>
+    <span style="display:flex;gap:4px;align-items:center;">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 21l3.46-.91C9.28 20.64 10.6 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+      5G
+    </span>
+  </div>
+
+  <div class="device-app-header">
+    <div class="device-header-left">
+      <div class="device-avatar">P</div>
+      <div class="device-author-name" id="app-header-title">Instagram Feed</div>
+    </div>
+    <div class="device-badge-live" id="app-badge">AUTOMATION ACTIVE</div>
+  </div>
+
+  <div class="device-screen-body">
+    <!-- Scene 1: Reel / Post -->
+    <div class="scene-feed" id="scene-feed">
+      <div class="feed-post-card">
+        <div class="feed-tag">REELS #1024</div>
+        <div class="feed-title">Mastering AI Coding & Automation</div>
+        <div class="feed-cta-banner">Comment "LINK" for access</div>
+        <div class="feed-stats">
+          <span>❤️ 2.4k</span>
+          <span>💬 412</span>
+          <span>↗️ 128</span>
+        </div>
+      </div>
+
+      <div class="comments-stream">
+        <div class="comment-bubble" id="user-comment-box" style="display:none;">
+          <div class="comment-author">@prospect_alex</div>
+          <div class="comment-text" id="typing-comment-text">LINK please! 🚀</div>
+          <div class="comment-bot-reply" id="bot-reply-box" style="display:none;">
+            <span>✓ Public reply sent: "Check your DM! 📩"</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scene 2: DM View -->
+    <div class="scene-dm" id="scene-dm">
+      <div class="dm-msg-user">LINK please! 🚀</div>
+      <div class="dm-card-bot">
+        <div class="dm-bot-header">
+          <div style="width:14px;height:14px;background:#09090B;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:8px;">P</div>
+          <span class="dm-bot-title">PushDM Official</span>
+        </div>
+        <div class="dm-bot-text">Hey Alex! Here is your exclusive access module & download link:</div>
+        <button class="dm-btn-cta">
+          <span>Open Module Link</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+        <div class="dm-follow-tag">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+          Follow-Gate: Verified ✓
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="device-home-bar"></div>
+</div>
+
+<script>
+  let step = 0;
+  const sceneFeed = document.getElementById('scene-feed');
+  const sceneDm = document.getElementById('scene-dm');
+  const userCommentBox = document.getElementById('user-comment-box');
+  const botReplyBox = document.getElementById('bot-reply-box');
+  const appHeaderTitle = document.getElementById('app-header-title');
+
+  function loop() {
+    if (step === 0) {
+      // Reset
+      sceneFeed.style.opacity = '1';
+      sceneDm.classList.remove('active');
+      userCommentBox.style.display = 'none';
+      botReplyBox.style.display = 'none';
+      appHeaderTitle.textContent = 'Instagram Feed';
+      step = 1;
+      setTimeout(loop, 800);
+    } else if (step === 1) {
+      // User comments
+      userCommentBox.style.display = 'block';
+      step = 2;
+      setTimeout(loop, 1000);
+    } else if (step === 2) {
+      // Bot replies publicly
+      botReplyBox.style.display = 'flex';
+      step = 3;
+      setTimeout(loop, 1200);
+    } else if (step === 3) {
+      // Switch to DM view
+      sceneFeed.style.opacity = '0';
+      setTimeout(() => {
+        sceneDm.classList.add('active');
+        appHeaderTitle.textContent = 'Direct Messages';
+      }, 200);
+      step = 4;
+      setTimeout(loop, 2500);
+    } else if (step === 4) {
+      step = 0;
+      setTimeout(loop, 800);
+    }
+  }
+
+  setTimeout(loop, 600);
+</script>
+
+</body>
+</html>

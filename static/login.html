@@ -1,755 +1,948 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PushChat • Authentication</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-canvas: #000000;
-            --bg-surface: #0A0A0A;
-            --bg-surface-subtle: #121212;
-            --border-color: #222222;
-            --border-hover: #383838;
-            --text-main: #EDEDED;
-            --text-muted: #888888;
-            --text-subtle: #555555;
-            --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --font-mono: 'Geist Mono', monospace;
-            --ascii-color: #888888;
-            --badge-bg: #141414;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PushDM - Instagram Comment-to-DM Console Login</title>
+<link rel="icon" type="image/svg+xml" href="static/brand/pushdm-icon-final.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-        [data-theme="light"] {
-            --bg-canvas: #FFFFFF;
-            --bg-surface: #F9F9F9;
-            --bg-surface-subtle: #F0F0F0;
-            --border-color: #E2E2E2;
-            --border-hover: #B5B5B5;
-            --text-main: #0A0A0A;
-            --text-muted: #666666;
-            --text-subtle: #999999;
-            --ascii-color: #444444;
-            --badge-bg: #EAEAEA;
-        }
+<style>
+    :root {
+        --bg-canvas: #FAFAFA;
+        --bg-surface: #FFFFFF;
+        --bg-surface-subtle: #F4F4F5;
+        --border-color: #E4E4E7;
+        --border-hover: #D4D4D8;
+        --text-main: #09090B;
+        --text-muted: #71717A;
+        --text-subtle: #A1A1AA;
+        --badge-bg: #F4F4F5;
+        --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --green: #10B981;
+        --green-bg: #ECFDF5;
+        --green-border: #A7F3D0;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+    [data-theme="dark"] {
+        --bg-canvas: #09090B;
+        --bg-surface: #141417;
+        --bg-surface-subtle: #1F1F23;
+        --border-color: #27272A;
+        --border-hover: #3F3F46;
+        --text-main: #FAFAFA;
+        --text-muted: #A1A1AA;
+        --text-subtle: #71717A;
+        --badge-bg: #1F1F23;
+        --green: #10B981;
+        --green-bg: rgba(16, 185, 129, 0.12);
+        --green-border: rgba(16, 185, 129, 0.25);
+    }
 
-        body {
-            font-family: var(--font-sans);
-            background-color: var(--bg-canvas);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            transition: background-color 0.25s ease, color 0.25s ease;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .auth-container {
-            display: flex;
-            width: 100vw;
-            min-height: 100vh;
-        }
+    body {
+        background-color: var(--bg-canvas);
+        color: var(--text-main);
+        font-family: var(--font-sans);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-x: hidden;
+        position: relative;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
 
-        /* Left Side: Vercel-Style Minimalist Auth Card */
-        .auth-panel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 48px 56px;
-            background: var(--bg-canvas);
-            border-right: 1px solid var(--border-color);
-            position: relative;
-            z-index: 10;
-            max-width: 560px;
-        }
+    /* Ambient Subtle Grid */
+    body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: 
+            linear-gradient(to right, var(--border-color) 1px, transparent 1px),
+            linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
+        background-size: 48px 48px;
+        opacity: 0.35;
+        pointer-events: none;
+    }
 
-        .auth-topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-        }
+    .auth-shell {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 1060px;
+        min-height: 620px;
+        margin: 24px auto;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        display: flex;
+        overflow: hidden;
+        box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.1);
+    }
 
-        .brand-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: var(--text-main);
-        }
+    /* Left Side: Clean Enterprise Form */
+    .auth-form-pane {
+        flex: 1;
+        padding: 44px 48px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--bg-surface);
+        border-right: 1px solid var(--border-color);
+    }
 
-        .brand-symbol {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: var(--text-main);
-            color: var(--bg-canvas);
-            border-radius: 6px;
-        }
+    .auth-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+    }
 
-        .brand-title {
-            font-size: 1.0625rem;
-            font-weight: 600;
-            letter-spacing: -0.03em;
-            color: var(--text-main);
-        }
+    .brand-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: var(--text-main);
+    }
 
-        .topbar-tools {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+    .brand-icon {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-        .lang-toggle {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 0.8125rem;
-            font-family: var(--font-mono);
-            color: var(--text-subtle);
-        }
+    .brand-name {
+        font-size: 1.125rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
 
-        .lang-opt {
-            cursor: pointer;
-            transition: color 0.15s ease;
-        }
-        .lang-opt.active {
-            color: var(--text-main);
-            font-weight: 600;
-        }
+    .theme-toggle-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-surface);
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .theme-toggle-btn:hover {
+        color: var(--text-main);
+        border-color: var(--border-hover);
+        background: var(--bg-surface-subtle);
+    }
 
-        .theme-toggle-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            width: 32px;
-            height: 32px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            transition: border-color 0.2s ease, transform 0.15s ease;
-        }
-        .theme-toggle-btn:hover {
-            border-color: var(--text-muted);
-        }
-        .theme-toggle-btn:active {
-            transform: scale(0.92);
-        }
+    .auth-role-tabs {
+        display: flex;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 3px;
+        margin-bottom: 24px;
+        gap: 4px;
+    }
 
-        .theme-icon-anim {
-            position: absolute;
-            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
-        }
+    .auth-role-tab {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 7px 12px;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .auth-role-tab.active {
+        background: var(--bg-surface);
+        color: var(--text-main);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
 
-        [data-theme="dark"] #auth-theme-sun {
-            opacity: 1;
-            transform: rotate(0deg) scale(1);
-            pointer-events: auto;
-        }
-        [data-theme="dark"] #auth-theme-moon {
-            opacity: 0;
-            transform: rotate(90deg) scale(0.4);
-            pointer-events: none;
-        }
-        [data-theme="light"] #auth-theme-sun {
-            opacity: 0;
-            transform: rotate(-90deg) scale(0.4);
-            pointer-events: none;
-        }
-        [data-theme="light"] #auth-theme-moon {
-            opacity: 1;
-            transform: rotate(0deg) scale(1);
-            pointer-events: auto;
-        }
+    .auth-header {
+        margin-bottom: 22px;
+    }
 
-        /* Form Center Box */
-        .auth-center {
-            width: 100%;
-            max-width: 400px;
-            margin: 40px auto;
-        }
+    .auth-headline {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-bottom: 6px;
+    }
 
-        .auth-heading-group {
-            margin-bottom: 24px;
-        }
+    .auth-caption {
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+        line-height: 1.45;
+    }
 
-        .auth-headline {
-            font-size: 1.75rem;
-            font-weight: 600;
-            letter-spacing: -0.04em;
-            color: var(--text-main);
-            margin-bottom: 6px;
-        }
+    .field-label-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
 
-        .auth-caption {
-            font-size: 0.875rem;
-            color: var(--text-muted);
-            line-height: 1.4;
-        }
+    .field-label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--text-main);
+    }
 
-        /* Vercel Monochromatic Segmented Role Switch */
-        .auth-tabs {
-            display: flex;
-            background: var(--bg-surface-subtle);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 3px;
-            margin-bottom: 24px;
-        }
+    .field-input-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
 
-        .auth-tab-item {
-            flex: 1;
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            font-family: inherit;
-            font-size: 0.8125rem;
-            font-weight: 500;
-            padding: 7px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            text-align: center;
-        }
+    .auth-input {
+        width: 100%;
+        height: 38px;
+        padding: 0 12px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--text-main);
+        font-family: inherit;
+        font-size: 0.875rem;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .auth-input:focus {
+        border-color: var(--text-main);
+        box-shadow: 0 0 0 1px var(--text-main);
+    }
 
-        .auth-tab-item.active {
-            background: var(--bg-canvas);
-            color: var(--text-main);
-            font-weight: 600;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
+    .btn-auth-primary {
+        width: 100%;
+        height: 40px;
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        border: 1px solid var(--text-main);
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: opacity 0.15s ease;
+    }
+    .btn-auth-primary:hover { opacity: 0.9; }
 
-        .form-row {
-            margin-bottom: 16px;
-        }
+    .auth-separator {
+        display: flex;
+        align-items: center;
+        margin: 18px 0;
+        color: var(--text-subtle);
+        font-size: 0.6875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+    .auth-separator::before, .auth-separator::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border-color);
+    }
+    .auth-separator span { padding: 0 10px; }
 
-        .field-label-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-        }
+    .btn-oauth {
+        width: 100%;
+        height: 38px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        color: var(--text-main);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.15s ease;
+    }
+    .btn-oauth:hover {
+        border-color: var(--border-hover);
+        background: var(--bg-surface-subtle);
+    }
 
-        .field-label {
-            font-size: 0.8125rem;
-            font-weight: 500;
-            color: var(--text-main);
-        }
+    .auth-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-subtle);
+        margin-top: 24px;
+    }
 
-        .field-link {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.15s ease;
-        }
-        .field-link:hover {
-            color: var(--text-main);
-            text-decoration: underline;
-        }
+    /* RIGHT SIDE: Interactive Dual-Mode Showcase (Phone UI & Pipeline) */
+    .showcase-pane {
+        flex: 1.25;
+        background: var(--bg-canvas);
+        padding: 36px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
 
-        .field-input-box {
-            position: relative;
-            display: flex;
-            align-items: center;
-        }
+    .showcase-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 5;
+    }
 
-        .auth-input {
-            width: 100%;
-            height: 40px;
-            padding: 0 14px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-main);
-            font-family: inherit;
-            font-size: 0.875rem;
-            outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
+    .live-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--badge-bg);
+        border: 1px solid var(--border-color);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+    }
+    .live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        box-shadow: 0 0 8px var(--green);
+        animation: dotGlow 1.8s infinite;
+    }
+    @keyframes dotGlow {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.85); }
+    }
 
-        .auth-input:focus {
-            border-color: var(--text-main);
-            box-shadow: 0 0 0 1px var(--text-main);
-        }
+    /* Switcher antara Phone UI vs Graph Pipeline */
+    .view-mode-tabs {
+        display: flex;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 2px;
+        gap: 2px;
+    }
+    .view-mode-tab {
+        background: transparent;
+        border: none;
+        padding: 4px 10px;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .view-mode-tab.active {
+        background: var(--text-main);
+        color: var(--bg-canvas);
+    }
 
-        .eye-toggle-btn {
-            position: absolute;
-            right: 10px;
-            background: transparent;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .eye-toggle-btn:hover {
-            color: var(--text-main);
-        }
+    /* STAGE WRAPPER */
+    .stage-wrapper {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 20px 0;
+        position: relative;
+        z-index: 5;
+    }
 
-        .btn-auth-primary {
-            width: 100%;
-            height: 40px;
-            background: var(--text-main);
-            color: var(--bg-canvas);
-            border: 1px solid var(--text-main);
-            border-radius: 6px;
-            font-size: 0.875rem;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            margin-top: 6px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: opacity 0.15s ease, transform 0.1s ease;
-        }
-        .btn-auth-primary:hover {
-            opacity: 0.9;
-        }
-        .btn-auth-primary:active {
-            transform: scale(0.99);
-        }
+    /* 1. SMARTPHONE UI MOCKUP (Clean Native Instagram Light/Dark) */
+    .phone-device {
+        width: 290px;
+        height: 430px;
+        background: var(--bg-surface);
+        border-radius: 34px;
+        border: 8px solid #18181B;
+        box-shadow: 
+            0 0 0 1px rgba(255, 255, 255, 0.1),
+            0 20px 50px -15px rgba(0, 0, 0, 0.35);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-        .auth-separator {
-            display: flex;
-            align-items: center;
-            margin: 20px 0;
-            color: var(--text-subtle);
-            font-size: 0.6875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-family: var(--font-mono);
-        }
-        .auth-separator::before, .auth-separator::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border-color);
-        }
-        .auth-separator span {
-            padding: 0 12px;
-        }
+    /* Dynamic Island */
+    .phone-island {
+        position: absolute;
+        top: 6px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 74px;
+        height: 16px;
+        background: #000000;
+        border-radius: 20px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6px;
+    }
+    .phone-lens { width: 5px; height: 5px; border-radius: 50%; background: #18181B; }
+    .phone-sensor { width: 3px; height: 3px; border-radius: 50%; background: #09090B; }
 
-        .btn-oauth {
-            width: 100%;
-            height: 40px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-main);
-            font-size: 0.875rem;
-            font-weight: 500;
-            font-family: inherit;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: all 0.15s ease;
-        }
-        .btn-oauth:hover {
-            border-color: var(--border-hover);
-            background: var(--bg-surface-subtle);
-        }
+    .phone-status-bar {
+        height: 32px;
+        padding: 6px 16px 0 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 9.5px;
+        font-weight: 600;
+        color: var(--text-main);
+        z-index: 10;
+    }
 
-        .auth-bottom-switch {
-            text-align: center;
-            font-size: 0.8125rem;
-            color: var(--text-muted);
-            margin-top: 20px;
-        }
-        .auth-bottom-switch a {
-            color: var(--text-main);
-            font-weight: 600;
-            text-decoration: none;
-            margin-left: 4px;
-        }
-        .auth-bottom-switch a:hover {
-            text-decoration: underline;
-        }
+    .phone-app-header {
+        height: 38px;
+        padding: 0 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border-color);
+        background: var(--bg-surface);
+    }
+    .phone-header-left { display: flex; align-items: center; gap: 7px; }
+    .phone-avatar {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        font-size: 9px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .phone-author-name { font-size: 10.5px; font-weight: 600; }
+    .phone-badge-active {
+        font-size: 8.5px;
+        font-weight: 600;
+        padding: 1px 6px;
+        border-radius: 10px;
+        background: var(--green-bg);
+        color: var(--green);
+        border: 1px solid var(--green-border);
+    }
 
-        .auth-footer {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 0.75rem;
-            color: var(--text-subtle);
-            width: 100%;
-        }
+    .phone-screen-body {
+        flex: 1;
+        position: relative;
+        background: var(--bg-surface-subtle);
+        overflow: hidden;
+    }
 
-        /* Right Side: Authentic ASCII Animation Showcase (Vercel / 21st.dev Style) */
-        .ascii-stage-pane {
-            flex: 1.35;
-            background: var(--bg-canvas);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 48px;
-            position: relative;
-            overflow: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-        }
+    /* Scene 1: Instagram Post */
+    .scene-feed {
+        position: absolute;
+        inset: 0;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .feed-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px;
+    }
+    .feed-tag {
+        font-size: 8px;
+        font-weight: 700;
+        color: var(--text-subtle);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+    }
+    .feed-title {
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.35;
+        margin-bottom: 6px;
+    }
+    .feed-cta-pill {
+        background: var(--bg-surface-subtle);
+        border-left: 2px solid var(--text-main);
+        padding: 5px 7px;
+        font-size: 9.5px;
+        font-weight: 500;
+        border-radius: 0 4px 4px 0;
+    }
+    .feed-meta {
+        display: flex;
+        gap: 10px;
+        margin-top: 6px;
+        font-size: 9px;
+        color: var(--text-muted);
+    }
 
-        .ascii-stage-pane::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image: 
-                linear-gradient(to right, var(--border-color) 1px, transparent 1px),
-                linear-gradient(to bottom, var(--border-color) 1px, transparent 1px);
-            background-size: 48px 48px;
-            opacity: 0.35;
-            pointer-events: none;
-        }
+    .comments-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .user-comment-item {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 7px 8px;
+        font-size: 10px;
+        animation: fadeIn 0.3s ease;
+    }
+    .comment-user { font-weight: 600; margin-bottom: 2px; }
+    .comment-msg { color: var(--text-muted); }
+    .bot-auto-reply {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px dashed var(--border-color);
+        font-size: 9px;
+        color: var(--green);
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
 
-        .ascii-top-meta {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: relative;
-            z-index: 5;
-        }
+    /* Scene 2: Instagram Direct Message (DM) */
+    .scene-dm {
+        position: absolute;
+        inset: 0;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 6px;
+        transition: opacity 0.35s ease, transform 0.35s ease;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(8px);
+    }
+    .scene-dm.active {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+    .dm-bubble-user {
+        align-self: flex-end;
+        background: var(--bg-surface);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 10px 10px 2px 10px;
+        padding: 6px 9px;
+        font-size: 10px;
+        max-width: 80%;
+    }
+    .dm-card-bot {
+        align-self: flex-start;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 10px 10px 10px 2px;
+        padding: 8px 10px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        max-width: 92%;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+    .dm-bot-title { font-size: 10px; font-weight: 600; }
+    .dm-bot-text { font-size: 9.5px; color: var(--text-muted); line-height: 1.35; }
+    .dm-action-btn {
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        border: none;
+        border-radius: 5px;
+        padding: 5px 8px;
+        font-size: 9px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        cursor: pointer;
+        margin-top: 2px;
+    }
+    .dm-follow-tag {
+        font-size: 8.5px;
+        color: var(--green);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
 
-        .ascii-status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--badge-bg);
-            border: 1px solid var(--border-color);
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 0.6875rem;
-            font-family: var(--font-mono);
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
+    .phone-home-bar {
+        width: 80px;
+        height: 3px;
+        background: var(--border-color);
+        border-radius: 3px;
+        margin: 6px auto 4px auto;
+    }
 
-        .ascii-status-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #10B981;
-            box-shadow: 0 0 8px #10B981;
-        }
+    /* 2. PIPELINE GRAPH VIEW (Modern B2B Dispatch Engine) */
+    .pipeline-view {
+        width: 100%;
+        max-width: 360px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 16px;
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        position: relative;
+    }
+    .pipeline-view.active { display: flex; }
 
-        .ascii-control-pills {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
+    .pipe-step-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        opacity: 0.4;
+        transition: all 0.3s ease;
+    }
+    .pipe-step-item.active { opacity: 1; }
+    .pipe-step-item.completed { opacity: 0.85; }
 
-        .ascii-btn-mode {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-family: var(--font-mono);
-            font-size: 0.6875rem;
-            padding: 4px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .ascii-btn-mode:hover, .ascii-btn-mode.active {
-            color: var(--text-main);
-            border-color: var(--text-muted);
-            background: var(--bg-surface-subtle);
-        }
+    .pipe-step-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+    .pipe-step-item.active .pipe-step-icon {
+        border-color: var(--text-main);
+        background: var(--badge-bg);
+    }
+    .pipe-step-item.completed .pipe-step-icon {
+        border-color: var(--green);
+        background: var(--green-bg);
+        color: var(--green);
+    }
 
-        /* Central ASCII Canvas Stage */
-        .ascii-canvas-wrapper {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            flex: 1;
-            margin: 20px 0;
-            z-index: 5;
-        }
+    .pipe-step-body {
+        flex: 1;
+        background: var(--bg-surface-subtle);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 8px 10px;
+    }
+    .pipe-step-label {
+        font-size: 9px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        display: flex;
+        justify-content: space-between;
+    }
+    .pipe-step-desc {
+        font-size: 10.5px;
+        font-weight: 500;
+        margin-top: 2px;
+    }
 
-        #ascii-output {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            line-height: 11px;
-            letter-spacing: 0px;
-            white-space: pre;
-            color: var(--ascii-color);
-            text-align: center;
-            cursor: grab;
-            transition: color 0.25s ease;
-            text-shadow: 0 0 1px rgba(255,255,255,0.05);
-        }
-        #ascii-output:active {
-            cursor: grabbing;
-        }
+    /* Bottom Info Strip */
+    .showcase-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        border-top: 1px solid var(--border-color);
+        padding-top: 14px;
+        z-index: 5;
+    }
+    .scenario-btn-group {
+        display: flex;
+        gap: 4px;
+    }
+    .scenario-btn {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 0.6875rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .scenario-btn.active {
+        color: var(--text-main);
+        border-color: var(--text-muted);
+    }
 
-        .ascii-caption-strip {
-            margin-top: 14px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
+    /* Toast Notification */
+    .auth-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(50px);
+        background: var(--text-main);
+        color: var(--bg-canvas);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 6px;
+        opacity: 0;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        pointer-events: none;
+        z-index: 100;
+    }
+    .auth-toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+    }
 
-        .ascii-caption-strip span {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Bottom Architecture Banner */
-        .ascii-bottom-banner {
-            position: relative;
-            z-index: 5;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .ascii-banner-lead {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .ascii-banner-title {
-            font-size: 0.875rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .ascii-banner-desc {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
-        .ascii-banner-meta {
-            font-family: var(--font-mono);
-            font-size: 0.6875rem;
-            color: var(--text-subtle);
-            text-align: right;
-            line-height: 1.5;
-        }
-
-        /* Toast notification */
-        .auth-toast {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%) translateY(40px);
-            opacity: 0;
-            pointer-events: none;
-            background: var(--text-main);
-            color: var(--bg-canvas);
-            font-size: 0.8125rem;
-            font-weight: 500;
-            padding: 8px 18px;
-            border-radius: 30px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1000;
-        }
-        .auth-toast.show {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        @media (max-width: 900px) {
-            .auth-container {
-                flex-direction: column;
-            }
-            .auth-panel {
-                max-width: 100%;
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                padding: 32px 24px;
-            }
-            .ascii-stage-pane {
-                min-height: 380px;
-                padding: 24px;
-            }
-            #ascii-output {
-                font-size: 8px;
-                line-height: 8.5px;
-            }
-        }
-    </style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
 </head>
 <body>
-    <div class="auth-container">
-        <!-- Left Panel: Minimalist High-Density Auth Form -->
-        <main class="auth-panel">
-            <header class="auth-topbar">
-                <a href="./#dashboard" class="brand-link" title="Back to workspace">
-                    <div class="brand-symbol">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
+
+    <div class="auth-shell">
+        <!-- Left Side: Form Auth -->
+        <main class="auth-form-pane">
+            <div class="auth-brand-row">
+                <a href="/" class="brand-link">
+                    <div class="brand-icon">
+                        <img src="static/brand/pushdm-icon-final.svg" alt="PushDM" width="26" height="26">
                     </div>
-                    <span class="brand-title">PushChat</span>
+                    <span class="brand-name">PushDM</span>
                 </a>
 
-                <div class="topbar-tools">
-                    <div class="lang-toggle">
-                        <span class="lang-opt active" id="lang-en" onclick="switchLanguage('en')">EN</span>
-                        <span>/</span>
-                        <span class="lang-opt" id="lang-id" onclick="switchLanguage('id')">ID</span>
-                    </div>
+                <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" title="Toggle Theme" aria-label="Toggle Theme">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
 
-                    <button class="theme-toggle-btn" id="theme-btn" onclick="toggleThemeAuth()" title="Toggle Dark/Light Mode">
-                        <!-- Sun Icon (Active in Dark Mode) -->
-                        <svg id="auth-theme-sun" class="theme-icon-anim" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="5"></circle>
-                            <line x1="12" y1="1" x2="12" y2="3"></line>
-                            <line x1="12" y1="21" x2="12" y2="23"></line>
-                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-                            <line x1="1" y1="12" x2="3" y2="12"></line>
-                            <line x1="21" y1="12" x2="23" y2="12"></line>
-                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-                        </svg>
-                        <!-- Moon Icon (Active in Light Mode) -->
-                        <svg id="auth-theme-moon" class="theme-icon-anim" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                        </svg>
-                    </button>
+            <div>
+                <div class="auth-role-tabs">
+                    <button type="button" class="auth-role-tab active" id="tab-main" onclick="selectRole('main')">Main Workspace</button>
+                    <button type="button" class="auth-role-tab" id="tab-operator" onclick="selectRole('operator')">Operator Portal</button>
                 </div>
-            </header>
 
-            <div class="auth-center">
-                <div class="auth-heading-group">
+                <div class="auth-header">
                     <h1 class="auth-headline" id="title-headline">Welcome back</h1>
-                    <p class="auth-caption" id="title-caption">Sign in to your Instagram Comment-to-DM automation console.</p>
+                    <p class="auth-caption" id="title-caption">Sign in to manage your automated Instagram DM funnels.</p>
                 </div>
 
-                <!-- Vercel-style Tab Bar -->
-                <div class="auth-tabs" role="tablist">
-                    <button type="button" class="auth-tab-item active" id="tab-main" onclick="selectRole('main')">Main Workspace</button>
-                    <button type="button" class="auth-tab-item" id="tab-operator" onclick="selectRole('operator')">Operator Seat</button>
-                </div>
-
-                <form onsubmit="handleAuthSubmit(event)">
-                    <div class="form-row">
-                        <div class="field-label-group">
-                            <label class="field-label" id="label-email" for="input-email">Work Email</label>
-                        </div>
-                        <div class="field-input-box">
-                            <input type="email" id="input-email" class="auth-input" placeholder="name@company.com" required value="arsyad@aarsydesign.com">
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+                    <div style="margin-bottom: 14px;">
+                        <label class="field-label" id="label-email" for="email">Work Email</label>
+                        <div class="field-input-box" style="margin-top: 6px;">
+                            <input type="email" id="email" class="auth-input" value="arsyad@aarsydesign.com" required autocomplete="username">
                         </div>
                     </div>
 
-                    <div class="form-row">
+                    <div style="margin-bottom: 16px;">
                         <div class="field-label-group">
-                            <label class="field-label" id="label-pass" for="input-pass">Password</label>
-                            <a href="javascript:void(0)" class="field-link" onclick="handleForgot()">Forgot?</a>
+                            <label class="field-label" for="password">Password</label>
+                            <a href="#" style="font-size:0.75rem; color:var(--text-muted); text-decoration:none;" onclick="showToast('Password reset link sent')">Forgot?</a>
                         </div>
                         <div class="field-input-box">
-                            <input type="password" id="input-pass" class="auth-input" placeholder="••••••••••••" required value="pushchat-admin">
-                            <button type="button" class="eye-toggle-btn" onclick="togglePasswordVisibility()" title="Show/Hide Password">
-                                <svg id="eye-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                    <circle cx="12" cy="12" r="3"></circle>
-                                </svg>
-                            </button>
+                            <input type="password" id="password" class="auth-input" value="••••••••••••" required autocomplete="current-password">
                         </div>
                     </div>
 
                     <button type="submit" class="btn-auth-primary" id="btn-submit">
-                        <span>Continue</span>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                        <span>Continue to Workspace</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </button>
                 </form>
 
-                <div class="auth-separator">
-                    <span>or connect via</span>
-                </div>
+                <div class="auth-separator"><span>Or connect with</span></div>
 
                 <button type="button" class="btn-oauth" onclick="handleMetaOAuth()">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="#1877F2">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.04c-5.5 0-10 4.49-10 10.02 0 5 3.66 9.15 8.44 9.9v-7H7.9v-2.9h2.54V9.85c0-2.51 1.49-3.89 3.78-3.89 1.09 0 2.23.19 2.23.19v2.47h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.45 2.9h-2.33v7a10 10 0 0 0 8.44-9.9c0-5.53-4.5-10.02-10-10.02Z"/>
                     </svg>
                     <span>Official Meta Business Login</span>
                 </button>
-
-                <div class="auth-bottom-switch">
-                    <span id="txt-no-account">Need an account?</span>
-                    <a href="./#billing" id="link-create">Start Starter Free</a>
-                </div>
             </div>
 
             <footer class="auth-footer">
-                <span>PushChat Micro-SaaS Engine</span>
+                <span>© 2026 Aarsy Digital Media</span>
                 <span style="font-family:var(--font-mono);">v1.0.0</span>
             </footer>
         </main>
 
-        <!-- Right Panel: Kinetic 3D Monochromatic ASCII Stage (Serafim / 21st.dev Style) -->
-        <section class="ascii-stage-pane" aria-hidden="true">
-            <div class="ascii-top-meta">
-                <div class="ascii-status-pill">
-                    <span class="ascii-status-dot"></span>
-                    <span>Graph Engine Active • Meta v21.0</span>
+        <!-- Right Side: Kinetic Showcase (Phone UI & Graph Pipeline) -->
+        <section class="showcase-pane">
+            <div class="showcase-header">
+                <div class="live-status-pill">
+                    <span class="live-dot"></span>
+                    <span id="showcase-status-badge">Live Automation • Active</span>
                 </div>
 
-                <div class="ascii-control-pills">
-                    <button type="button" class="ascii-btn-mode active" id="btn-mode-torus" onclick="setAsciiMode('torus')">3D Torus</button>
-                    <button type="button" class="ascii-btn-mode" id="btn-mode-sphere" onclick="setAsciiMode('sphere')">Wave Grid</button>
-                    <button type="button" class="ascii-btn-mode" id="btn-mode-cube" onclick="setAsciiMode('cube')">Hypercube</button>
+                <div class="view-mode-tabs">
+                    <button type="button" class="view-mode-tab active" id="tab-view-phone" onclick="setViewMode('phone')">Phone UI</button>
+                    <button type="button" class="view-mode-tab" id="tab-view-pipe" onclick="setViewMode('pipe')">Graph Pipeline</button>
                 </div>
             </div>
 
-            <div class="ascii-canvas-wrapper">
-                <pre id="ascii-output"></pre>
-                
-                <div class="ascii-caption-strip">
-                    <span>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
-                        <span id="ascii-fps">24 FPS</span>
-                    </span>
-                    <span>•</span>
-                    <span>Interactive 3D Kernel Drag Enabled</span>
-                    <span>•</span>
-                    <span style="font-family:var(--font-mono);">Ramp: .:-=+*#%@</span>
+            <div class="stage-wrapper">
+                <!-- 1. PHONE UI VIEW -->
+                <div class="phone-device" id="phone-device">
+                    <div class="phone-island">
+                        <div class="phone-lens"></div>
+                        <div class="phone-sensor"></div>
+                    </div>
+
+                    <div class="phone-status-bar">
+                        <span>09:41</span>
+                        <span style="display:flex;gap:3px;align-items:center;">
+                            <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 21l3.46-.91C9.28 20.64 10.6 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9z"/></svg>
+                            5G
+                        </span>
+                    </div>
+
+                    <div class="phone-app-header">
+                        <div class="phone-header-left">
+                            <div class="phone-avatar">P</div>
+                            <div class="phone-author-name" id="sim-app-title">Instagram Feed</div>
+                        </div>
+                        <div class="phone-badge-active" id="sim-badge-mode">AUTOMATION ON</div>
+                    </div>
+
+                    <div class="phone-screen-body">
+                        <!-- Scene 1: Feed Reel Post -->
+                        <div class="scene-feed" id="scene-feed">
+                            <div class="feed-card">
+                                <div class="feed-tag" id="sim-post-tag">REELS #1024</div>
+                                <div class="feed-title" id="sim-post-title">Mastering AI Coding & Automation</div>
+                                <div class="feed-cta-pill" id="sim-post-cta">Comment "LINK" for module access</div>
+                                <div class="feed-meta">
+                                    <span>❤️ 2.4k</span>
+                                    <span>💬 412</span>
+                                    <span>↗️ 128</span>
+                                </div>
+                            </div>
+
+                            <div class="comments-list">
+                                <div class="user-comment-item" id="sim-user-comment" style="display:none;">
+                                    <div class="comment-user" id="sim-comment-author">@prospect_alex</div>
+                                    <div class="comment-msg" id="sim-comment-text">LINK please! 🚀</div>
+                                    <div class="bot-auto-reply" id="sim-bot-reply" style="display:none;">
+                                        <span>✓ Replied: "Check your DMs! 📩"</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scene 2: DM View -->
+                        <div class="scene-dm" id="scene-dm">
+                            <div class="dm-bubble-user" id="sim-dm-user-bubble">LINK please! 🚀</div>
+                            <div class="dm-card-bot">
+                                <div style="display:flex;align-items:center;gap:5px;">
+                                    <div style="width:14px;height:14px;background:var(--text-main);border-radius:3px;display:flex;align-items:center;justify-content:center;color:var(--bg-canvas);font-size:7px;font-weight:700;">P</div>
+                                    <span class="dm-bot-title">PushDM Official</span>
+                                </div>
+                                <div class="dm-bot-text" id="sim-dm-body">Hey Alex! Here is your exclusive access module & download link:</div>
+                                <button class="dm-action-btn" type="button">
+                                    <span>Open Module Link</span>
+                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                </button>
+                                <div class="dm-follow-tag">
+                                    <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                                    Follow-Gate: Verified ✓
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="phone-home-bar"></div>
+                </div>
+
+                <!-- 2. PIPELINE GRAPH VIEW -->
+                <div class="pipeline-view" id="pipeline-view">
+                    <div class="pipe-step-item active" id="pipe-node-1">
+                        <div class="pipe-step-icon">💬</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>1. Webhook Recv</span><span style="font-family:var(--font-mono);">12ms</span></div>
+                            <div class="pipe-step-desc">Comment: "@alex: LINK"</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-2">
+                        <div class="pipe-step-icon">⚡</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>2. Rule Engine</span><span style="font-family:var(--font-mono);">48ms</span></div>
+                            <div class="pipe-step-desc">Match "LINK" • Follower Verified</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-3">
+                        <div class="pipe-step-icon">📢</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>3. Public Reply</span><span style="font-family:var(--font-mono);">84ms</span></div>
+                            <div class="pipe-step-desc">"Check your DMs! 🚀"</div>
+                        </div>
+                    </div>
+                    <div class="pipe-step-item" id="pipe-node-4">
+                        <div class="pipe-step-icon">📩</div>
+                        <div class="pipe-step-body">
+                            <div class="pipe-step-label"><span>4. Direct Message</span><span style="font-family:var(--font-mono);">128ms</span></div>
+                            <div class="pipe-step-desc">Delivered via Meta Graph API</div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="ascii-bottom-banner">
-                <div class="ascii-banner-lead">
-                    <div class="ascii-banner-title">Automated Comment-to-DM Graph Pipeline</div>
-                    <div class="ascii-banner-desc">Official Meta Graph API webhook dispatcher with zero-delay delivery.</div>
+            <div class="showcase-footer">
+                <div class="scenario-btn-group">
+                    <button type="button" class="scenario-btn active" id="sc-reels" onclick="setScenario('reels')">Reels</button>
+                    <button type="button" class="scenario-btn" id="sc-threads" onclick="setScenario('threads')">Threads</button>
+                    <button type="button" class="scenario-btn" id="sc-promo" onclick="setScenario('promo')">Flash Sale</button>
                 </div>
-                <div class="ascii-banner-meta">
-                    <div>LATENCY: ~180MS</div>
-                    <div>STATUS: 100% WHITELISTED</div>
-                </div>
+                <div style="font-family:var(--font-mono);font-size:0.6875rem;">LATENCY: ~128ms</div>
             </div>
         </section>
     </div>
@@ -757,329 +950,192 @@
     <div id="toast-el" class="auth-toast">Notification</div>
 
     <script>
-        // --- AUTH & UI LOGIC ---
-        let currentRole = 'main';
-        let currentLang = 'en';
+        // Init theme
+        (function() {
+            const saved = localStorage.getItem('pushchat_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
 
-        function selectRole(role) {
-            currentRole = role;
-            const tabMain = document.getElementById('tab-main');
-            const tabOp = document.getElementById('tab-operator');
-            const headline = document.getElementById('title-headline');
-            const caption = document.getElementById('title-caption');
-            const lblEmail = document.getElementById('label-email');
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute('data-theme') || 'light';
+            const next = cur === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('pushchat_theme', next);
+            showToast(`Theme switched to ${next} mode`);
+        }
 
-            if (role === 'main') {
-                tabMain.classList.add('active');
-                tabOp.classList.remove('active');
-                if (currentLang === 'en') {
-                    headline.textContent = "Welcome back";
-                    caption.textContent = "Sign in to your Instagram Comment-to-DM automation console.";
-                    lblEmail.textContent = "Work Email";
-                } else {
-                    headline.textContent = "Selamat Datang";
-                    caption.textContent = "Masuk ke konsol otomasi Comment-to-DM Instagram Anda.";
-                    lblEmail.textContent = "Email Bisnis";
-                }
-                showToast("Workspace Account Mode Selected");
-            } else {
-                tabOp.classList.add('active');
-                tabMain.classList.remove('active');
-                if (currentLang === 'en') {
-                    headline.textContent = "Operator Sign In";
-                    caption.textContent = "Direct access to Live Inbox and customer handover channels.";
-                    lblEmail.textContent = "Operator Email / Username";
-                } else {
-                    headline.textContent = "Masuk Operator Tim";
-                    caption.textContent = "Akses langsung ke Live Inbox dan alih tangan pesan pelanggan.";
-                    lblEmail.textContent = "Email / Username Operator";
-                }
-                showToast("Team Operator Access Mode Selected");
+        function showToast(msg) {
+            const toast = document.getElementById('toast-el');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // View Mode Switcher: Phone UI vs Graph Pipeline
+        let currentView = 'phone';
+        function setViewMode(mode) {
+            currentView = mode;
+            document.getElementById('tab-view-phone').classList.toggle('active', mode === 'phone');
+            document.getElementById('tab-view-pipe').classList.toggle('active', mode === 'pipe');
+            document.getElementById('phone-device').style.display = mode === 'phone' ? 'flex' : 'none';
+            document.getElementById('pipeline-view').classList.toggle('active', mode === 'pipe');
+            showToast(`View: ${mode === 'phone' ? 'Native Phone Simulation' : 'Graph Pipeline'}`);
+        }
+
+        // Scenarios Data
+        const scenarios = {
+            reels: {
+                tag: "REELS #1024",
+                title: "Mastering AI Coding & Automation",
+                cta: "Comment \"LINK\" for module access",
+                user: "@prospect_alex",
+                comment: "LINK please! 🚀",
+                reply: "Check your DMs! 📩",
+                dmBody: "Hey Alex! Here is your exclusive access module & download link:"
+            },
+            threads: {
+                tag: "THREADS #409",
+                title: "B2B Cold Outreach Playbook",
+                cta: "Reply \"PROMO\" for the blueprint",
+                user: "@growth_sarah",
+                comment: "PROMO min!",
+                reply: "Sent to your inbox privat!",
+                dmBody: "Hi Sarah! Here is the $50k B2B Cold Outreach Blueprint:"
+            },
+            promo: {
+                tag: "FLASH SALE",
+                title: "Weekend Clearance 50% Off",
+                cta: "Type \"KUPON\" for instant voucher",
+                user: "@budi_santoso",
+                comment: "KUPON mau checkout!",
+                reply: "Voucher siap di inbox kamu!",
+                dmBody: "Halo Budi! Kupon diskon 50% kamu: GAJIAN50 (Aktif 24 Jam)"
+            }
+        };
+
+        let currentScenario = 'reels';
+        function setScenario(sc) {
+            currentScenario = sc;
+            document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`sc-${sc}`);
+            if (btn) btn.classList.add('active');
+
+            const data = scenarios[sc];
+            document.getElementById('sim-post-tag').textContent = data.tag;
+            document.getElementById('sim-post-title').textContent = data.title;
+            document.getElementById('sim-post-cta').textContent = data.cta;
+            document.getElementById('sim-comment-author').textContent = data.user;
+            document.getElementById('sim-comment-text').textContent = data.comment;
+            document.getElementById('sim-dm-user-bubble').textContent = data.comment;
+            document.getElementById('sim-dm-body').textContent = data.dmBody;
+
+            // Reset simulation loop
+            animStep = 0;
+        }
+
+        // Continuous Live Animation Loop
+        let animStep = 0;
+        const sceneFeed = document.getElementById('scene-feed');
+        const sceneDm = document.getElementById('scene-dm');
+        const userComment = document.getElementById('sim-user-comment');
+        const botReply = document.getElementById('sim-bot-reply');
+        const appTitle = document.getElementById('sim-app-title');
+
+        function runAnimationCycle() {
+            if (animStep === 0) {
+                // Initial State: Feed Post
+                sceneFeed.style.opacity = '1';
+                sceneDm.classList.remove('active');
+                userComment.style.display = 'none';
+                botReply.style.display = 'none';
+                appTitle.textContent = 'Instagram Feed';
+
+                // Pipeline reset
+                updatePipelineNodes(1);
+
+                animStep = 1;
+                setTimeout(runAnimationCycle, 1000);
+            } else if (animStep === 1) {
+                // User enters comment
+                userComment.style.display = 'block';
+                updatePipelineNodes(2);
+                animStep = 2;
+                setTimeout(runAnimationCycle, 1200);
+            } else if (animStep === 2) {
+                // Bot public reply triggers
+                botReply.style.display = 'flex';
+                updatePipelineNodes(3);
+                animStep = 3;
+                setTimeout(runAnimationCycle, 1400);
+            } else if (animStep === 3) {
+                // Switch to DM scene
+                sceneFeed.style.opacity = '0';
+                setTimeout(() => {
+                    sceneDm.classList.add('active');
+                    appTitle.textContent = 'Direct Messages';
+                }, 200);
+                updatePipelineNodes(4);
+                animStep = 4;
+                setTimeout(runAnimationCycle, 3000);
+            } else if (animStep === 4) {
+                // Loop back
+                animStep = 0;
+                setTimeout(runAnimationCycle, 600);
             }
         }
 
-        function togglePasswordVisibility() {
-            const pass = document.getElementById('input-pass');
-            pass.type = pass.type === 'password' ? 'text' : 'password';
+        function updatePipelineNodes(activeNode) {
+            for (let i = 1; i <= 4; i++) {
+                const node = document.getElementById(`pipe-node-${i}`);
+                if (!node) continue;
+                if (i < activeNode) {
+                    node.className = 'pipe-step-item completed';
+                } else if (i === activeNode) {
+                    node.className = 'pipe-step-item active';
+                } else {
+                    node.className = 'pipe-step-item';
+                }
+            }
         }
 
-        function toggleThemeAuth() {
-            const html = document.documentElement;
-            const cur = html.getAttribute('data-theme') || 'dark';
-            const next = cur === 'dark' ? 'light' : 'dark';
-            html.setAttribute('data-theme', next);
-            localStorage.setItem('pushchat_theme', next);
-            showToast(`Theme switched to ${next.toUpperCase()}`);
-        }
+        setTimeout(runAnimationCycle, 600);
 
-        function switchLanguage(lang) {
-            currentLang = lang;
-            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
-            document.getElementById('lang-id').classList.toggle('active', lang === 'id');
+        // Auth Logic
+        function selectRole(role) {
+            document.getElementById('tab-main').classList.toggle('active', role === 'main');
+            document.getElementById('tab-operator').classList.toggle('active', role === 'operator');
+            const h = document.getElementById('title-headline');
+            const c = document.getElementById('title-caption');
+            const email = document.getElementById('email');
 
-            if (lang === 'id') {
-                selectRole(currentRole);
-                document.getElementById('label-pass').textContent = "Kata Sandi";
-                document.getElementById('btn-submit').querySelector('span').textContent = "Masuk";
-                document.getElementById('txt-no-account').textContent = "Belum punya akun?";
-                document.getElementById('link-create').textContent = "Mulai Gratis (1 Akun)";
-                showToast("Bahasa dialihkan ke Bahasa Indonesia");
+            if (role === 'main') {
+                h.textContent = 'Welcome back';
+                c.textContent = 'Sign in to manage your automated Instagram DM funnels.';
+                email.value = 'arsyad@aarsydesign.com';
             } else {
-                selectRole(currentRole);
-                document.getElementById('label-pass').textContent = "Password";
-                document.getElementById('btn-submit').querySelector('span').textContent = "Continue";
-                document.getElementById('txt-no-account').textContent = "Need an account?";
-                document.getElementById('link-create').textContent = "Start Starter Free";
-                showToast("Language switched to English");
+                h.textContent = 'Operator Portal';
+                c.textContent = 'Restricted access for inbox response operators & agents.';
+                email.value = 'operator@aarsydesign.com';
             }
         }
 
         function handleAuthSubmit(e) {
             e.preventDefault();
-            const email = document.getElementById('input-email').value;
-            showToast(`Authenticating ${email}...`);
+            const btn = document.getElementById('btn-submit');
+            btn.innerHTML = '<span>Verifying credentials...</span>';
+            btn.style.opacity = '0.7';
             setTimeout(() => {
-                window.location.href = './#dashboard';
-            }, 750);
+                showToast('Authentication successful. Redirecting...');
+                window.location.href = '/app';
+            }, 600);
         }
 
         function handleMetaOAuth() {
-            showToast("Redirecting to Meta Business Login...");
-            const state = 'st_' + Math.random().toString(36).substring(2, 12);
-            localStorage.setItem('meta_oauth_state', state);
-            const oauthUrl = `https://www.facebook.com/dialog/oauth?client_id=1393954432560968&config_id=2937216566632622&display=popup&override_default_response_type=true&redirect_uri=https%3A%2F%2Fpushdm.biz.id%2Fauth%2Fcallback&response_type=code&state=${state}&prompt=login`;
+            showToast('Redirecting to Official Meta OAuth Handshake...');
             setTimeout(() => {
-                window.location.href = oauthUrl;
-            }, 400);
+                window.location.href = '/app';
+            }, 800);
         }
-
-        function handleGoogleOAuth() {
-            showToast("Connecting to Google OAuth 2.0...");
-            setTimeout(() => {
-                window.location.href = './#dashboard';
-            }, 850);
-        }
-
-        function handleForgot() {
-            showToast("Password reset dispatched to your email inbox.");
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast-el');
-            t.textContent = msg;
-            t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2400);
-        }
-
-        // Initialize Theme from localStorage
-        (function() {
-            const saved = localStorage.getItem('pushchat_theme') || 'dark';
-            document.documentElement.setAttribute('data-theme', saved);
-        })();
-
-        // --- AUTHENTIC 3D ASCII ENGINE (Vercel / Serafim Inspired) ---
-        const pre = document.getElementById('ascii-output');
-        let asciiMode = 'torus';
-        let A = 0;
-        let B = 0;
-        let isDragging = false;
-        let lastMouseX = 0;
-        let lastMouseY = 0;
-
-        function setAsciiMode(mode) {
-            asciiMode = mode;
-            document.querySelectorAll('.ascii-btn-mode').forEach(b => b.classList.remove('active'));
-            document.getElementById(`btn-mode-${mode}`).classList.add('active');
-            showToast(`Render Kernel: ${mode.toUpperCase()}`);
-        }
-
-        // Interactive Mouse Drag on ASCII Art
-        pre.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-
-        window.addEventListener('mousemove', (e) => {
-            if (!isDragging) return;
-            const deltaX = e.clientX - lastMouseX;
-            const deltaY = e.clientY - lastMouseY;
-            B += deltaX * 0.015;
-            A += deltaY * 0.015;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-
-        window.addEventListener('mouseup', () => {
-            isDragging = false;
-        });
-
-        // 3D Donut / Torus ASCII Mathematical Renderer
-        function renderTorus() {
-            const width = 64;
-            const height = 30;
-            const b = [];
-            const z = [];
-            for (let k = 0; k < width * height; k++) {
-                b[k] = ' ';
-                z[k] = 0;
-            }
-
-            const sin = Math.sin;
-            const cos = Math.cos;
-
-            // Step through theta and phi
-            for (let j = 0; j < 6.28; j += 0.08) {
-                for (let i = 0; i < 6.28; i += 0.03) {
-                    const c = sin(i);
-                    const d = cos(j);
-                    const e = sin(A);
-                    const f = sin(j);
-                    const g = cos(A);
-                    const h = d + 2;
-                    const D = 1 / (c * h * e + f * g + 5);
-                    const l = cos(i);
-                    const m = cos(B);
-                    const n = sin(B);
-                    const t = c * h * g - f * e;
-
-                    const x = Math.floor(width / 2 + 28 * D * (l * h * m - t * n));
-                    const y = Math.floor(height / 2 + 14 * D * (l * h * n + t * m));
-                    const o = x + width * y;
-                    const N = Math.floor(8 * ((f * e - c * d * g) * m - c * d * e - f * g - l * d * n));
-
-                    if (height > y && y >= 0 && width > x && x >= 0 && D > z[o]) {
-                        z[o] = D;
-                        b[o] = ".,-~:;=!*#$@"[N > 0 ? (N < 12 ? N : 11) : 0];
-                    }
-                }
-            }
-
-            let output = '';
-            for (let k = 0; k < width * height; k++) {
-                output += (k % width === 0 && k !== 0 ? '\n' : '') + b[k];
-            }
-            pre.textContent = output;
-        }
-
-        // Dynamic 3D Wave / Matrix Grid
-        let waveTick = 0;
-        function renderWaveGrid() {
-            const width = 64;
-            const height = 30;
-            let output = '';
-            const ramp = " .:-=+*#%@";
-            waveTick += 0.04;
-
-            for (let y = 0; y < height; y++) {
-                for (let x = 0; x < width; x++) {
-                    const dx = (x - width / 2) / 10;
-                    const dy = (y - height / 2) / 5;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    const val = Math.sin(dist - waveTick * 2) + Math.cos(dx * 0.8 + waveTick) * 0.5;
-                    const normalized = (val + 1.5) / 3;
-                    const charIdx = Math.max(0, Math.min(ramp.length - 1, Math.floor(normalized * ramp.length)));
-                    output += ramp[charIdx];
-                }
-                output += '\n';
-            }
-            pre.textContent = output;
-        }
-
-        // Rotating Wireframe Hypercube (3D Projection)
-        function renderHypercube() {
-            const width = 64;
-            const height = 30;
-            const grid = Array(height).fill(null).map(() => Array(width).fill(' '));
-            
-            // 8 Cube Vertices in 3D
-            const size = 1.6;
-            const vertices = [
-                [-size, -size, -size], [size, -size, -size], [size, size, -size], [-size, size, -size],
-                [-size, -size, size], [size, -size, size], [size, size, size], [-size, size, size]
-            ];
-
-            // 12 Edges connecting vertices
-            const edges = [
-                [0,1], [1,2], [2,3], [3,0],
-                [4,5], [5,6], [6,7], [7,4],
-                [0,4], [1,5], [2,6], [3,7]
-            ];
-
-            // Rotate Vertices
-            const rotA = A;
-            const rotB = B;
-            const cosA = Math.cos(rotA), sinA = Math.sin(rotA);
-            const cosB = Math.cos(rotB), sinB = Math.sin(rotB);
-
-            const proj = vertices.map(([x, y, z]) => {
-                // Rotate around X
-                let y1 = y * cosA - z * sinA;
-                let z1 = y * sinA + z * cosA;
-                // Rotate around Y
-                let x2 = x * cosB + z1 * sinB;
-                let z2 = -x * sinB + z1 * cosB;
-
-                const distance = 4.2;
-                const fov = 30 / (distance + z2);
-                const px = Math.floor(width / 2 + x2 * fov * 2);
-                const py = Math.floor(height / 2 + y1 * fov);
-                return [px, py];
-            });
-
-            // Draw line between 2 projected points
-            function drawLine(p1, p2, char) {
-                let [x0, y0] = p1;
-                let [x1, y1] = p2;
-                const dx = Math.abs(x1 - x0);
-                const dy = Math.abs(y1 - y0);
-                const sx = (x0 < x1) ? 1 : -1;
-                const sy = (y0 < y1) ? 1 : -1;
-                let err = dx - dy;
-
-                while (true) {
-                    if (x0 >= 0 && x0 < width && y0 >= 0 && y0 < height) {
-                        grid[y0][x0] = char;
-                    }
-                    if (x0 === x1 && y0 === y1) break;
-                    const e2 = 2 * err;
-                    if (e2 > -dy) { err -= dy; x0 += sx; }
-                    if (e2 < dx) { err += dx; y0 += sy; }
-                }
-            }
-
-            edges.forEach(([u, v]) => {
-                drawLine(proj[u], proj[v], '#');
-            });
-
-            pre.textContent = grid.map(row => row.join('')).join('\n');
-        }
-
-        // Frame Loop (Capped at 24 FPS for authentic terminal stepping)
-        let lastFrameTime = 0;
-        const targetFPS = 24;
-        const frameInterval = 1000 / targetFPS;
-
-        function animate(timestamp) {
-            requestAnimationFrame(animate);
-            if (timestamp - lastFrameTime < frameInterval) return;
-            lastFrameTime = timestamp;
-
-            if (!isDragging) {
-                A += 0.035;
-                B += 0.02;
-            }
-
-            if (asciiMode === 'torus') {
-                renderTorus();
-            } else if (asciiMode === 'sphere') {
-                renderWaveGrid();
-            } else if (asciiMode === 'cube') {
-                renderHypercube();
-            }
-        }
-
-        requestAnimationFrame(animate);
     </script>
 </body>
 </html>

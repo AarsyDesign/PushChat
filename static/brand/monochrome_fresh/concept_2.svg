@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+  <g>
+    <!-- Balon Belakang (Komentar/Incoming) -->
+    <path d="
+      M 60 62
+      C 60 51 69 42 80 42
+      H 156
+      C 167 42 176 51 176 62
+      V 118
+      C 176 129 167 138 156 138
+      H 118
+      L 90 160
+      C 85 164 78 160.5 78 154
+      V 138
+      H 80
+      C 69 138 60 129 60 118
+      Z
+    " fill="#FFFFFF"/>
+    
+    <!-- Balon Depan (Direct Message) dengan Celah Pemisah 10px ke Balon Belakang -->
+    <path d="
+      M 100 106
+      C 100 95 109 86 120 86
+      H 180
+      C 191 86 200 95 200 106
+      V 166
+      C 200 177 191 186 180 186
+      H 146
+      L 122 206
+      C 117 210 110 206.5 110 200
+      V 186
+      H 120
+      C 109 186 100 177 100 166
+      Z
+    " fill="#FFFFFF" stroke="#111111" stroke-width="12" stroke-linejoin="round"/>
+  </g>
+</svg>

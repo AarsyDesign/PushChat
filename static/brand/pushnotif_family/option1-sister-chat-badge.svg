@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <!-- Outer Squircle Tile -->
+  <rect x="8" y="8" width="240" height="240" rx="58" fill="#111111"/>
+
+  <!-- Stem and Loop of 'P' (Identical Push DNA) -->
+  <path fill-rule="evenodd" clip-rule="evenodd" d="M64 76C64 64.9543 72.9543 56 84 56H148C172.301 56 192 75.6995 192 100V120C192 144.301 172.301 164 148 164H104V188C104 199.046 95.0457 208 84 208C72.9543 208 64 199.046 64 188V76ZM104 92V128H142C148.627 128 154 122.627 154 116V104C154 97.3726 148.627 92 142 92H104Z" fill="#FFFFFF"/>
+
+  <!-- Sister Accent: Floating Chat Bubble Badge with Tail instead of plain dot -->
+  <!-- Tail points down-left toward the P letter -->
+  <path d="M 166 42 
+           H 204 
+           C 212 42, 218 48, 218 56 
+           V 74 
+           C 218 82, 212 88, 204 88 
+           H 184 
+           L 172 98 
+           C 168 101, 164 98, 164 94 
+           V 88 
+           C 158 88, 154 82, 154 74 
+           V 56 
+           C 154 48, 158 42, 166 42 Z" 
+        fill="#FFFFFF" 
+        stroke="#111111" 
+        stroke-width="8" 
+        stroke-linejoin="round"/>
+</svg>
