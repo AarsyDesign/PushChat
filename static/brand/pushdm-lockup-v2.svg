@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 420" width="1240" height="420">
+  <defs>
+    <radialGradient id="bgH2" cx="20%" cy="50%" r="80%">
+      <stop offset="0%" stop-color="#141824"/>
+      <stop offset="100%" stop-color="#07080D"/>
+    </radialGradient>
+    <linearGradient id="vGradH2" x1="15%" y1="10%" x2="90%" y2="90%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="45%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="cGradH2" x1="10%" y1="15%" x2="90%" y2="85%">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="55%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#FDA4AF"/>
+    </linearGradient>
+    <linearGradient id="txtGradH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="70%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+    <filter id="overlapDropH" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="-4" dy="8" stdDeviation="12" flood-color="#050608" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="1240" height="420" fill="url(#bgH2)"/>
+
+  <!-- EMBLEM on the Left -->
+  <g transform="translate(60, 30) scale(0.72)">
+    <!-- Base Bubble -->
+    <path d="M 180 125 C 275 125, 365 155, 365 240 C 365 295, 325 340, 260 350 L 215 390 C 205 398, 192 390, 195 378 L 202 346 C 140 338, 105 290, 105 240 C 105 160, 140 125, 180 125 Z"
+          fill="url(#vGradH2)"/>
+    <!-- Foreground Bubble -->
+    <path d="M 330 185 C 395 185, 420 230, 420 275 C 420 340, 360 380, 290 380 C 270 380, 252 374, 238 366 L 205 385 C 197 389, 188 382, 192 373 L 200 348 C 185 332, 175 310, 175 275 C 175 220, 235 185, 330 185 Z"
+          fill="url(#cGradH2)"
+          filter="url(#overlapDropH)"/>
+    <!-- Precision Lightning Bolt -->
+    <path d="M 292 230 L 272 268 L 298 268 L 262 325 L 274 282 L 250 282 Z"
+          fill="#FFFFFF"
+          opacity="0.96"/>
+  </g>
+
+  <!-- Vertical Hairline Divider -->
+  <line x1="410" y1="120" x2="410" y2="300" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Wordmark Section -->
+  <g transform="translate(460, 0)">
+    <!-- Primary Brand: PushDM -->
+    <text x="0" y="215" 
+          font-family="'Inter', 'Liberation Sans', -apple-system, sans-serif" 
+          font-size="96" 
+          font-weight="800" 
+          letter-spacing="-2" 
+          fill="url(#txtGradH)">Push<tspan fill="#6366F1">DM</tspan></text>
+
+    <!-- Authority Subtitle -->
+    <text x="4" y="270" 
+          font-family="'Inter', 'Liberation Sans', -apple-system, sans-serif" 
+          font-size="20" 
+          font-weight="600" 
+          letter-spacing="7" 
+          fill="#94A3B8">INSTANT SOCIAL ENGAGEMENT</text>
+  </g>
+</svg>
