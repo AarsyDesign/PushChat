@@ -87,6 +87,7 @@ def remove_rule(rule_id: str, tenant_id: str = Query("tenant_default")):
     return {"status": "success", "message": "Rule deleted"}
 
 from automation_engine import process_comment_event
+from incoming_dm_engine import process_incoming_dm_message
 import asyncio
 
 # Webhook Verification Meta
@@ -116,6 +117,12 @@ async def receive_meta_webhook(request: Request):
                 # Event komentar Instagram
                 if field == "comments":
                     asyncio.create_task(asyncio.to_thread(process_comment_event, value))
+        
+        # Event Pesan Masuk Instagram (Incoming DM & Story Replies)
+        for entry in entries:
+            messagings = entry.get("messaging", [])
+            for msg_ev in messagings:
+                asyncio.create_task(asyncio.to_thread(process_incoming_dm_message, msg_ev))
     except Exception as e:
         print(f"Error reading webhook payload: {e}")
 
