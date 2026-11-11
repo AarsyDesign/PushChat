@@ -70,8 +70,42 @@ def send_private_dm_reply(comment_id: str, recipient_id: Optional[str], text_mes
         ig_user_id = acc["account_id"]
         url = f"{META_GRAPH_URL}/{ig_user_id}/messages"
 
-        # Siapkan payload pesan
-        # Format teks dengan link tombol yang jelas
+        # Jika ada button URL dan button label, coba kirim Generic Template Card resmi (Card dengan Tombol Klik Nyata)
+        if button_url:
+            label = button_label if button_label else "Buka Link"
+            template_payload = {
+                "recipient": {"comment_id": comment_id},
+                "message": {
+                    "attachment": {
+                        "type": "template",
+                        "payload": {
+                            "template_type": "generic",
+                            "elements": [{
+                                "title": text_message[:80],
+                                "subtitle": f"Ketuk tombol di bawah untuk membuka {label}",
+                                "buttons": [{
+                                    "type": "web_url",
+                                    "url": button_url,
+                                    "title": label[:20]
+                                }]
+                            }]
+                        }
+                    }
+                }
+            }
+            resp_tmpl = requests.post(
+                url,
+                json=template_payload,
+                headers={"Authorization": f"Bearer {access_token}"},
+                timeout=10
+            )
+            if resp_tmpl.status_code == 200:
+                logger.info(f"Interactive Button Card DM dispatched successfully via comment_id {comment_id}: {resp_tmpl.json()}")
+                return True
+            else:
+                logger.warning(f"Template card dispatch failed ({resp_tmpl.status_code} - {resp_tmpl.text}), falling back to standard text payload...")
+
+        # Fallback format pesan teks bersih dengan link
         full_text = text_message
         if button_url:
             label = button_label if button_label else "Akses Link"
