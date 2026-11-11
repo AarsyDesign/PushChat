@@ -86,6 +86,9 @@ def remove_rule(rule_id: str, tenant_id: str = Query("tenant_default")):
     delete_rule(rule_id, tenant_id)
     return {"status": "success", "message": "Rule deleted"}
 
+from automation_engine import process_comment_event
+import asyncio
+
 # Webhook Verification Meta
 @app.get("/api/v1/meta/webhook")
 def verify_meta_webhook(
@@ -100,6 +103,22 @@ def verify_meta_webhook(
 @app.post("/api/v1/meta/webhook")
 async def receive_meta_webhook(request: Request):
     payload = await request.json()
+    
+    # Proses webhook events asynchronously agar Meta langsung menerima response 200 OK (< 2 detik)
+    try:
+        entries = payload.get("entry", [])
+        for entry in entries:
+            changes = entry.get("changes", [])
+            for change in changes:
+                field = change.get("field")
+                value = change.get("value", {})
+                
+                # Event komentar Instagram
+                if field == "comments":
+                    asyncio.create_task(asyncio.to_thread(process_comment_event, value))
+    except Exception as e:
+        print(f"Error reading webhook payload: {e}")
+
     return JSONResponse(status_code=200, content={"status": "EVENT_RECEIVED"})
 
 # OAuth Callback Meta Facebook Login for Business
