@@ -4006,6 +4006,14 @@
                 selectPostScope('all');
                 updateLivePreview();
                 await loadRules();
+
+                // Auto-scroll halus ke tabel rules agar user langsung melihat hasilnya
+                setTimeout(() => {
+                    const tableCard = document.querySelector('#rules-tbody')?.closest('.card');
+                    if (tableCard) {
+                        tableCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
             } catch(err) {
                 console.error('Failed to deploy rule:', err);
                 showToast(`Error deploying rule: ${err.message}`, 4000);
