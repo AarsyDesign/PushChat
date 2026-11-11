@@ -100,9 +100,11 @@ def sync_and_process():
                     break
 
             if matched:
+                # KUNCI PROSES DI DATABASE DULU AGAR TIDAK TERPROSES DUA KALI
+                mark_processed(cm_id, username, text)
                 logger.info(f"⚡ Processing comment {cm_id} from @{username}: '{text}' (Matched: {matched['rule_name']})")
                 
-                # 1. Reply comment
+                # 1. Reply comment publik (hanya sekali)
                 pub_msg = matched.get("reply_public_comment") or "Siap, cek DM ya!"
                 variations = [v.strip() for v in pub_msg.split("|") if v.strip()]
                 reply_txt = random.choice(variations) if variations else pub_msg
@@ -116,71 +118,36 @@ def sync_and_process():
                 except Exception as e:
                     logger.error(f"Error replying to comment {cm_id}: {e}")
 
-                # 2. Kirim DM (Coba kirim Button Card interaktif dulu, fallback ke teks)
+                # 2. Kirim DM via Private Reply Meta (Resmi Instagram: Private Reply WAJIB format teks agar 100% diterima)
+                # Link https://... di Instagram DM otomatis dirender sebagai rich preview card & link yang bisa diklik langsung oleh Instagram
                 dm_body = matched.get("reply_dm_text") or "Halo! Ini link materi:"
                 dm_body = dm_body.replace("{{username}}", f"@{username}")
                 btn_lbl = matched.get("button_label") or "Akses Link"
                 btn_url = matched.get("button_url") or ""
 
-                dm_dispatched = False
+                text_message = dm_body
                 if btn_url:
-                    tmpl_payload = {
+                    text_message += f"\n\n👉 {btn_lbl}:\n{btn_url}"
+
+                try:
+                    dm_payload = {
                         "recipient": {"comment_id": cm_id},
-                        "message": {
-                            "attachment": {
-                                "type": "template",
-                                "payload": {
-                                    "template_type": "generic",
-                                    "elements": [{
-                                        "title": dm_body[:80],
-                                        "subtitle": f"Klik tombol di bawah untuk membuka {btn_lbl}",
-                                        "buttons": [{
-                                            "type": "web_url",
-                                            "url": btn_url,
-                                            "title": btn_lbl[:20]
-                                        }]
-                                    }]
-                                }
-                            }
-                        }
+                        "message": {"text": text_message}
                     }
-                    try:
-                        tmpl_res = requests.post(
-                            f"{META_GRAPH_URL}/{ig_id}/messages",
-                            json=tmpl_payload,
-                            headers={"Authorization": f"Bearer {token}"},
-                            timeout=10
-                        )
-                        if tmpl_res.status_code == 200:
-                            logger.info(f"✅ Interactive Card DM with Button delivered to @{username}")
-                            dm_dispatched = True
-                        else:
-                            logger.warning(f"Template card failed ({tmpl_res.status_code}), sending text fallback...")
-                    except Exception as e:
-                        logger.error(f"Error sending button card: {e}")
+                    dm_res = requests.post(
+                        f"{META_GRAPH_URL}/{ig_id}/messages",
+                        json=dm_payload,
+                        headers={"Authorization": f"Bearer {token}"},
+                        timeout=10
+                    )
+                    if dm_res.status_code == 200:
+                        logger.info(f"✅ Private DM delivered successfully to @{username}")
+                    else:
+                        logger.error(f"❌ Private DM failed to @{username}: {dm_res.text}")
+                except Exception as e:
+                    logger.error(f"Error sending DM: {e}")
 
-                if not dm_dispatched:
-                    text_fallback = dm_body
-                    if btn_url:
-                        text_fallback += f"\n\n👉 {btn_lbl}:\n{btn_url}"
-                    try:
-                        dm_payload = {
-                            "recipient": {"comment_id": cm_id},
-                            "message": {"text": text_fallback}
-                        }
-                        dm_res = requests.post(
-                            f"{META_GRAPH_URL}/{ig_id}/messages",
-                            json=dm_payload,
-                            headers={"Authorization": f"Bearer {token}"},
-                            timeout=10
-                        )
-                        if dm_res.status_code == 200:
-                            logger.info(f"✅ Text DM delivered successfully to @{username}")
-                    except Exception as e:
-                        logger.error(f"Error sending DM: {e}")
-
-                # Mark processed & count
-                mark_processed(cm_id, username, text)
+                # Update counter
                 conn = sqlite3.connect(PUSHCHAT_DB_PATH)
                 conn.execute("UPDATE auto_dm_rules SET total_triggered = total_triggered + 1 WHERE id = ?", (matched["id"],))
                 conn.commit()
