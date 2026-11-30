@@ -1,3 +1,4 @@
+import json
 import os
 from fastapi import FastAPI, Request, Query, Response, HTTPException
 from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
@@ -72,6 +73,11 @@ def get_rules(tenant_id: str = Query("tenant_default")):
 @app.post("/api/v1/rules")
 def add_rule(payload: RuleCreatePayload, tenant_id: str = Query("tenant_default")):
     rule_id = create_rule(tenant_id, payload.dict())
+    # Cerminkan ke Tebar (best-effort; tidak menggagalkan pembuatan rule lokal)
+    try:
+        tebar_sync.sync_rule_created(rule_id, tenant_id)
+    except Exception as e:
+        print(f"Tebar sync (create) gagal untuk rule {rule_id}: {e}")
     return {"status": "success", "rule_id": rule_id}
 
 @app.post("/api/v1/rules/{rule_id}/toggle")
@@ -79,16 +85,46 @@ def switch_rule(rule_id: str, tenant_id: str = Query("tenant_default")):
     new_state = toggle_rule(rule_id, tenant_id)
     if new_state is None:
         raise HTTPException(status_code=404, detail="Rule not found")
+    try:
+        tebar_sync.sync_rule_toggled(rule_id, tenant_id, new_state)
+    except Exception as e:
+        print(f"Tebar sync (toggle) gagal untuk rule {rule_id}: {e}")
     return {"status": "success", "is_active": new_state}
 
 @app.delete("/api/v1/rules/{rule_id}")
 def remove_rule(rule_id: str, tenant_id: str = Query("tenant_default")):
+    # Hapus automation Tebar dulu selagi pemetaannya masih ada
+    try:
+        tebar_sync.sync_rule_deleted(rule_id, tenant_id)
+    except Exception as e:
+        print(f"Tebar sync (delete) gagal untuk rule {rule_id}: {e}")
     delete_rule(rule_id, tenant_id)
     return {"status": "success", "message": "Rule deleted"}
 
 from automation_engine import process_comment_event
 from incoming_dm_engine import process_incoming_dm_message
 import asyncio
+
+import tebar_client
+import tebar_sync
+
+# Webhook Tebar: menerima event automation.run / message.received dari Tebar.
+# Verifikasi tanda tangan HMAC sesuai docs.tebar.app (header Tebar-Signature).
+@app.post("/api/v1/tebar/webhook")
+async def receive_tebar_webhook(request: Request):
+    secret = tebar_client.get_webhook_secret()
+    if not secret:
+        raise HTTPException(status_code=503, detail="Tebar webhook is not configured")
+    raw_body = await request.body()
+    signature = request.headers.get("Tebar-Signature", "")
+    if not tebar_client.verify_webhook_signature(raw_body, signature, secret):
+        raise HTTPException(status_code=401, detail="Invalid Tebar signature")
+    try:
+        event = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+    result = tebar_sync.handle_webhook_event(event)
+    return {"status": "ok", **result}
 
 # Webhook Verification Meta
 @app.get("/api/v1/meta/webhook")

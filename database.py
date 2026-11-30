@@ -56,6 +56,40 @@ def init_pushdm_db():
         created_at TEXT NOT NULL
     )
     """)
+
+    # 4. Integrasi Tebar (lapisan eksekusi DM) — migrasi aman, idempoten.
+    # Kolom penghubung rule -> automation Tebar.
+    rule_cols = [r[1] for r in cursor.execute("PRAGMA table_info(auto_dm_rules)").fetchall()]
+    if "tebar_automation_id" not in rule_cols:
+        cursor.execute("ALTER TABLE auto_dm_rules ADD COLUMN tebar_automation_id TEXT")
+    if "tebar_sync_error" not in rule_cols:
+        cursor.execute("ALTER TABLE auto_dm_rules ADD COLUMN tebar_sync_error TEXT")
+
+    # Tautan tenant PushChat -> profile + akun Tebar.
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS tebar_account_links (
+        tenant_id TEXT PRIMARY KEY,
+        tebar_profile_id TEXT,
+        tebar_account_id TEXT NOT NULL,
+        account_username TEXT,
+        created_at TEXT NOT NULL
+    )
+    """)
+
+    # Log event webhook Tebar; event_id unik untuk idempotensi.
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS tebar_webhook_events (
+        event_id TEXT PRIMARY KEY,
+        event_type TEXT NOT NULL,
+        profile_id TEXT,
+        account_id TEXT,
+        automation_id TEXT,
+        run_id TEXT,
+        status TEXT,
+        payload_json TEXT,
+        received_at TEXT NOT NULL
+    )
+    """)
     conn.commit()
     conn.close()
 
@@ -154,3 +188,112 @@ def deduct_credit_for_dm(tenant_id: str, rule_name: str, recipient: str, credits
     except Exception as e:
         print(f"Error deducting credits: {e}")
         return False
+
+# ---------------------------------------------------------------------------
+# Integrasi Tebar
+# ---------------------------------------------------------------------------
+
+def get_rule(rule_id: str, tenant_id: str):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM auto_dm_rules WHERE id = ? AND tenant_id = ?", (rule_id, tenant_id)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def get_rule_by_tebar_automation(tebar_automation_id: str):
+    if not tebar_automation_id:
+        return None
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM auto_dm_rules WHERE tebar_automation_id = ?", (tebar_automation_id,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def set_rule_tebar_automation(rule_id: str, tebar_automation_id, error):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.execute(
+        "UPDATE auto_dm_rules SET tebar_automation_id = ?, tebar_sync_error = ? WHERE id = ?",
+        (tebar_automation_id, error, rule_id),
+    )
+    conn.commit()
+    conn.close()
+
+def increment_rule_triggered(rule_id: str):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.execute("UPDATE auto_dm_rules SET total_triggered = total_triggered + 1 WHERE id = ?", (rule_id,))
+    conn.commit()
+    conn.close()
+
+def upsert_tebar_link(tenant_id: str, tebar_profile_id, tebar_account_id: str, account_username=None):
+    now_str = datetime.now(timezone.utc).isoformat()
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.execute("""
+        INSERT INTO tebar_account_links (tenant_id, tebar_profile_id, tebar_account_id, account_username, created_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(tenant_id) DO UPDATE SET
+            tebar_profile_id = excluded.tebar_profile_id,
+            tebar_account_id = excluded.tebar_account_id,
+            account_username = excluded.account_username
+    """, (tenant_id, tebar_profile_id, tebar_account_id, account_username, now_str))
+    conn.commit()
+    conn.close()
+
+def _get_tebar_link(column: str, value):
+    if not value:
+        return None
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(f"SELECT * FROM tebar_account_links WHERE {column} = ?", (value,)).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+def get_tebar_link_by_tenant(tenant_id: str):
+    return _get_tebar_link("tenant_id", tenant_id)
+
+def get_tebar_link_by_account(tebar_account_id: str):
+    return _get_tebar_link("tebar_account_id", tebar_account_id)
+
+def get_tebar_link_by_profile(tebar_profile_id: str):
+    return _get_tebar_link("tebar_profile_id", tebar_profile_id)
+
+def record_tebar_event(event_id, event_type: str, profile_id, data: dict) -> bool:
+    """Catat event webhook Tebar. Mengembalikan False bila event_id sudah
+    pernah tercatat (duplikat) sehingga aman dari pengiriman ulang."""
+    import json as _json
+    now_str = datetime.now(timezone.utc).isoformat()
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        cur = conn.execute("""
+            INSERT INTO tebar_webhook_events
+                (event_id, event_type, profile_id, account_id, automation_id, run_id, status, payload_json, received_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            event_id,
+            event_type,
+            profile_id,
+            data.get("account_id"),
+            data.get("automation_id"),
+            data.get("run_id"),
+            data.get("status"),
+            _json.dumps(data),
+            now_str,
+        ))
+        conn.commit()
+        return cur.rowcount > 0
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
+
+def insert_dm_dispatch_log(tenant_id: str, rule_id, platform: str, recipient_username: str,
+                           trigger_comment: str, status: str, credits_deducted: int = 1):
+    log_id = f"log_{uuid.uuid4().hex[:10]}"
+    now_str = datetime.now(timezone.utc).isoformat()
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.execute("""
+        INSERT INTO dm_dispatch_logs (id, tenant_id, rule_id, platform, recipient_username, trigger_comment, status, credits_deducted, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (log_id, tenant_id, rule_id, platform, recipient_username, trigger_comment, status, credits_deducted, now_str))
+    conn.commit()
+    conn.close()
+    return log_id
