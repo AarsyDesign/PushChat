@@ -90,6 +90,22 @@ def init_pushdm_db():
         received_at TEXT NOT NULL
     )
     """)
+
+    # 5. Log event webhook Doit.id (gateway pembayaran) — mode LOG-ONLY.
+    # event_id unik untuk idempotensi; signature_valid NULL berarti webhook
+    # diterima tanpa verifikasi (DOIT_WEBHOOK_SECRET belum terisi).
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS doit_webhook_events (
+        event_id TEXT PRIMARY KEY,
+        event_type TEXT NOT NULL,
+        payment_id TEXT,
+        reference TEXT,
+        status TEXT,
+        signature_valid INTEGER,
+        payload_json TEXT,
+        received_at TEXT NOT NULL
+    )
+    """)
     conn.commit()
     conn.close()
 
@@ -276,6 +292,42 @@ def record_tebar_event(event_id, event_type: str, profile_id, data: dict) -> boo
             data.get("run_id"),
             data.get("status"),
             _json.dumps(data),
+            now_str,
+        ))
+        conn.commit()
+        return cur.rowcount > 0
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
+
+# ---------------------------------------------------------------------------
+# Integrasi Doit.id (gateway pembayaran) — pencatatan webhook LOG-ONLY
+# ---------------------------------------------------------------------------
+
+def record_doit_event(event_id, event_type: str, data: dict, payload_raw: str = None,
+                      signature_valid=None) -> bool:
+    """Catat event webhook Doit. Mengembalikan False bila event_id sudah
+    pernah tercatat (duplikat) sehingga aman dari pengiriman ulang.
+    `data` adalah objek payment dari payload; payload_raw (bila ada) disimpan
+    apa adanya, kalau tidak, data yang diserialkan."""
+    import json as _json
+    now_str = datetime.now(timezone.utc).isoformat()
+    sig = None if signature_valid is None else (1 if signature_valid else 0)
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        cur = conn.execute("""
+            INSERT INTO doit_webhook_events
+                (event_id, event_type, payment_id, reference, status, signature_valid, payload_json, received_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            event_id,
+            event_type,
+            data.get("id"),
+            data.get("reference"),
+            data.get("status"),
+            sig,
+            payload_raw if payload_raw is not None else _json.dumps(data),
             now_str,
         ))
         conn.commit()

@@ -126,6 +126,36 @@ async def receive_tebar_webhook(request: Request):
     result = tebar_sync.handle_webhook_event(event)
     return {"status": "ok", **result}
 
+import doit_client
+import doit_sync
+
+# Webhook Doit.id (gateway pembayaran): menerima event payment.paid,
+# payment.expired, invoice.created, dll. MODE LOG-ONLY: event hanya dicatat
+# ke doit_webhook_events; belum ada aktivasi langganan dari sini.
+# Verifikasi signature PayBridge-Signature (HMAC-SHA256) sesuai
+# https://doit.id/docs/ — ditegakkan bila DOIT_WEBHOOK_SECRET terisi;
+# bila kosong, event tetap diterima & dicatat tanpa verifikasi.
+@app.post("/api/v1/doit/webhook")
+async def receive_doit_webhook(request: Request):
+    raw_body = await request.body()
+    secret = doit_client.get_webhook_secret()
+    signature_valid = None
+    if secret:
+        signature = request.headers.get("PayBridge-Signature", "")
+        if not doit_client.verify_webhook_signature(raw_body, signature, secret):
+            raise HTTPException(status_code=401, detail="Invalid Doit signature")
+        signature_valid = True
+    try:
+        event = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
+    result = doit_sync.handle_webhook_event(
+        event,
+        raw_payload=raw_body.decode("utf-8", "replace"),
+        signature_valid=signature_valid,
+    )
+    return {"status": "ok", **result}
+
 # Webhook Verification Meta
 @app.get("/api/v1/meta/webhook")
 def verify_meta_webhook(
