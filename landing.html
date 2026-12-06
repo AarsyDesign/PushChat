@@ -1344,80 +1344,97 @@
                 <p class="section-desc">You should never get penalized when your reels go viral. Enjoy fixed monthly pricing with no surprise overages.</p>
             </div>
 
+            <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:26px;">
+                <button type="button" id="bill-monthly" onclick="setBilling('monthly')" class="btn-primary" style="padding:8px 20px;font-size:13px;">Monthly</button>
+                <button type="button" id="bill-yearly" onclick="setBilling('yearly')" class="btn-secondary" style="padding:8px 20px;font-size:13px;">Yearly <span style="opacity:.75;">(save 33%)</span></button>
+            </div>
+
             <div class="pricing-grid">
-                <!-- 1. Starter Free -->
                 <div class="pricing-card">
                     <div>
-                        <h3 class="plan-name">Starter Free</h3>
-                        <p class="plan-desc">For testing comment automation on personal profile.</p>
-                        <div class="plan-price">Rp 0</div>
-                        <div class="plan-period">Free forever</div>
+                        <h3 class="plan-name">Micron</h3>
+                        <p class="plan-desc">For trying out comment-to-DM on your first account.</p>
+                        <div class="plan-price" data-monthly="Rp 0" data-yearly="Rp 0">Rp 0</div>
+                        <div class="plan-period" data-monthly="Free forever" data-yearly="Free forever">Free forever</div>
                         <ul class="plan-features">
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1 Connected Account</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 100 Auto-DMs / month</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Comment-to-DM Automation</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Up to 100 Auto-DMs / month</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Public Comment Auto-Reply</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 Active Trigger Rules</li>
                         </ul>
                     </div>
                     <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Start Free</a>
                 </div>
-
-                <!-- 2. Nano Creator -->
                 <div class="pricing-card">
                     <div>
-                        <h3 class="plan-name">Nano Creator</h3>
-                        <p class="plan-desc">For early creators, affiliates, and digital product starters.</p>
-                        <div class="plan-price">Rp 15.000</div>
-                        <div class="plan-period">per month (flat)</div>
+                        <h3 class="plan-name">Nano</h3>
+                        <p class="plan-desc">For creators getting serious about selling through DMs.</p>
+                        <div class="plan-price" data-monthly="Rp 19.000" data-yearly="Rp 152.000">Rp 19.000</div>
+                        <div class="plan-period" data-monthly="per month (flat)" data-yearly="per year (flat)">per month (flat)</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 Connected Accounts</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 1,000 Auto-DMs / month</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 5 Active Trigger Rules</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Follow-Gate Verification</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Zero Contact Tax</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 5 Connected Accounts</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> 2 Operator Seats</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> All Core Automations (Comment-to-DM, Story Mention, Follow-Gate)</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Auto-DMs</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unified DM Inbox</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Basic Content Planner (30 scheduled posts / month)</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Nano Creator</a>
+                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Nano</a>
                 </div>
-
-                <!-- 3. Pro Creator (Most Popular) -->
                 <div class="pricing-card popular">
                     <span class="badge-popular">Most Popular</span>
                     <div>
-                        <h3 class="plan-name">Pro Creator</h3>
-                        <p class="plan-desc">For serious creators, active stores, and full automation.</p>
-                        <div class="plan-price">Rp 39.000</div>
-                        <div class="plan-period">per month (flat)</div>
+                        <h3 class="plan-name">Mega</h3>
+                        <p class="plan-desc">For growing creators and stores that live in their DMs.</p>
+                        <div class="plan-price" data-monthly="Rp 49.000" data-yearly="Rp 392.000">Rp 49.000</div>
+                        <div class="plan-period" data-monthly="per month (flat)" data-yearly="per year (flat)">per month (flat)</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>5 Connected Accounts</strong></li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Unlimited Auto-DMs & Replies</strong></li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited Trigger Rules</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Anti-Spam Reply Rotation</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Watermark-free Delivery</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>30 Connected Accounts</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>10 Operator Seats</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Everything in Nano</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full Content Planner + Multi-Platform Posting</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Light Leads / CRM</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full API & MCP Access</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Advanced Statistics</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-primary" style="width: 100%; justify-content: center;">Get Pro Creator</a>
+                    <a href="/login" class="btn-primary" style="width: 100%; justify-content: center;">Get Mega</a>
                 </div>
-
-                <!-- 4. Agency & Scale -->
                 <div class="pricing-card">
                     <div>
-                        <h3 class="plan-name">Agency & Scale</h3>
-                        <p class="plan-desc">For growth marketing agencies managing multiple brands.</p>
-                        <div class="plan-price">Rp 75.000</div>
-                        <div class="plan-period">per month (flat)</div>
+                        <h3 class="plan-name">Gigantic</h3>
+                        <p class="plan-desc">For agencies and teams managing many clients at once.</p>
+                        <div class="plan-price" data-monthly="Rp 99.000" data-yearly="Rp 792.000">Rp 99.000</div>
+                        <div class="plan-period" data-monthly="per month (flat)" data-yearly="per year (flat)">per month (flat)</div>
                         <ul class="plan-features">
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>Up to 15 Social Accounts</strong> (5 brands x 3 channels)</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Unlimited DMs & Comments</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-operator Team Access</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Priority Webhook Dispatch</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full Conversion Telemetry</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>100 Connected Accounts</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> <strong>30 Operator Seats</strong></li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Everything in Mega</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Client Workspaces</li>
+                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Priority Support</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Agency Plan</a>
+                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Gigantic</a>
                 </div>
             </div>
-        </div>
+
+    <script>
+        function setBilling(mode) {
+            document.querySelectorAll('.plan-price, .plan-period').forEach(function (el) {
+                const v = el.getAttribute('data-' + mode);
+                if (v) el.textContent = v;
+            });
+            const bm = document.getElementById('bill-monthly');
+            const by = document.getElementById('bill-yearly');
+            if (bm && by) {
+                bm.className = mode === 'monthly' ? 'btn-primary' : 'btn-secondary';
+                by.className = mode === 'yearly' ? 'btn-primary' : 'btn-secondary';
+                bm.style.padding = '8px 20px'; bm.style.fontSize = '13px';
+                by.style.padding = '8px 20px'; by.style.fontSize = '13px';
+            }
+        }
+    </script>
     </section>
 
     <!-- FAQ Section -->
