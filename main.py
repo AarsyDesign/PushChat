@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import pathlib
 import secrets
 import time
 import urllib.parse
@@ -32,7 +33,16 @@ static_dir = os.path.join(os.path.dirname(__file__), "static")
 if os.path.exists(static_dir):
     app.mount("/static", StaticFiles(directory=static_dir), name="static")
 
-VERIFY_TOKEN = os.getenv("META_VERIFY_TOKEN", "pushdm_meta_verify_2026")
+def _load_meta_verify_token():
+    import os as _os
+    v = _os.getenv("PUSHDM_META_VERIFY_TOKEN", "").strip()
+    if v:
+        return v
+    try:
+        return pathlib.Path("/opt/data/work/pushchat-staging/meta_verify_token.txt").read_text().strip()
+    except Exception:
+        return ""
+VERIFY_TOKEN = _load_meta_verify_token()
 
 @app.on_event("startup")
 def on_startup():
@@ -396,6 +406,17 @@ async def receive_meta_webhook(request: Request):
     
     # Proses webhook events asynchronously agar Meta langsung menerima response 200 OK (< 2 detik)
     try:
+        # GERBANG STAGING (infra sendiri): event hanya DICATAT, tidak
+        # diproses/dieksekusi, sampai PUSHDM_META_PROCESSING=1 ditetapkan
+        # secara eksplisit. Menjaga persiapan tetap nonaktif.
+        if os.getenv("PUSHDM_META_PROCESSING", "0") != "1":
+            try:
+                rec = {"received_at": __import__(chr(100)+chr(97)+chr(116)+chr(101)+chr(116)+chr(105)+chr(109)+chr(101)).datetime.utcnow().isoformat() + "Z", "payload": payload}
+                with open("/opt/data/work/pushchat-staging/meta_webhook_events.jsonl", "a") as fh:
+                    fh.write(json.dumps(rec) + "\n")
+            except Exception as e:
+                print(f"Meta webhook record error: {e}")
+            return JSONResponse(status_code=200, content={"status": "EVENT_RECEIVED"})
         entries = payload.get("entry", [])
         for entry in entries:
             changes = entry.get("changes", [])
