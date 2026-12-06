@@ -294,7 +294,7 @@
             align-items: center;
             gap: 24px;
             font-size: 13px;
-            color: #d4d4d8; /* Enhanced contrast from dark grey to crisp light zinc */
+            color: #52525b;
             font-family: var(--font-sans);
             font-weight: 500;
         }
@@ -922,11 +922,25 @@
         }
 
         .pricing-card.popular .plan-desc {
-            color: #b5b5b5;
+            color: #d4d4d8;
         }
 
         .pricing-card.popular .plan-period {
-            color: #9a9a9a;
+            color: #bdbdbd;
+        }
+
+        .pricing-card.popular .plan-features li {
+            color: #e4e4e7;
+        }
+
+        .pricing-card.popular .plan-features li svg {
+            color: #d4d4d8;
+        }
+
+        .pricing-card.popular .btn-primary {
+            background: #ffffff;
+            color: #0d0d0d;
+            border: 1px solid #ffffff;
         }
 
         .badge-popular {
@@ -1084,6 +1098,23 @@
             .hero-title {
                 font-size: 34px;
             }
+        }
+    </style>
+    <style>
+        @media (max-width: 860px) {
+            .nav-links { display: none !important; }
+            .brand-badge { display: none !important; }
+            .header-inner { flex-wrap: nowrap; gap: 10px; }
+            .nav-actions { gap: 8px; }
+            .nav-actions .btn-primary { white-space: nowrap; padding: 9px 14px !important; font-size: 13px !important; }
+            .nav-actions .btn-text { white-space: nowrap; }
+            .hero-guarantee { flex-wrap: wrap; gap: 10px 18px; }
+            .footer-grid { grid-template-columns: 1fr 1fr !important; gap: 24px !important; }
+            .steps-grid > *, .features-grid > *, .pricing-grid > *, .faq-grid > * { min-width: 0; }
+            .step-card { overflow: hidden; }
+        }
+        @media (max-width: 520px) {
+            .footer-grid { grid-template-columns: 1fr !important; }
         }
     </style>
 </head>
@@ -1429,7 +1460,7 @@
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Public Comment Auto-Reply</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Start Free</a>
+                    <a href="/login?plan=micron" class="btn-secondary" style="width: 100%; justify-content: center;">Start Free</a>
                 </div>
                 <div class="pricing-card">
                     <div>
@@ -1446,7 +1477,7 @@
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Basic Content Planner (30 scheduled posts / month)</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Nano</a>
+                    <a href="/login?plan=nano" class="btn-secondary" style="width: 100%; justify-content: center;">Get Nano</a>
                 </div>
                 <div class="pricing-card popular">
                     <span class="badge-popular">Most Popular</span>
@@ -1463,10 +1494,9 @@
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Light Leads / CRM</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Multi-Client Workspaces (up to 5)</li>
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Full API & MCP Access</li>
-                            <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Advanced Statistics</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-primary" style="width: 100%; justify-content: center;">Get Mega</a>
+                    <a href="/login?plan=mega" class="btn-primary" style="width: 100%; justify-content: center;">Get Mega</a>
                 </div>
                 <div class="pricing-card">
                     <div>
@@ -1482,7 +1512,7 @@
                             <li><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg> Priority Support</li>
                         </ul>
                     </div>
-                    <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center;">Get Gigantic</a>
+                    <a href="/login?plan=gigantic" class="btn-secondary" style="width: 100%; justify-content: center;">Get Gigantic</a>
                 </div>
             </div>
             <p style="text-align:center; margin-top:28px; font-size:15px; color:#5b6472;">Butuh lebih dari 200 akun atau kebutuhan khusus untuk agensi besar? <a href="mailto:aarsydesign@gmail.com" style="color:#111; font-weight:600; text-decoration:underline;">Hubungi kami</a> untuk penawaran khusus.</p>
@@ -1556,42 +1586,42 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1.2fr; gap:32px; padding:8px 0 28px;">
+            <div class="footer-grid" style="display:grid; grid-template-columns:2fr 1fr 1fr 1.2fr; gap:32px; padding:8px 0 28px;">
                 <div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><polyline points="9 10 12 13 16 9"></polyline></svg>
                         <strong style="font-size:1rem;">PushDM</strong>
                     </div>
-                    <p style="margin:0; font-size:0.8125rem; line-height:1.6; color:var(--text-muted); max-width:300px;">Comment-to-DM automation for Instagram &amp; Threads. Turn comments into product links, e-books, and discount codes - automatically.</p>
-                    <p style="margin:10px 0 0; font-size:0.75rem; color:var(--text-subtle);">Powered by the Official Meta Graph API</p>
+                    <p style="margin:0; font-size:0.8125rem; line-height:1.6; color:#4b5563; max-width:300px;">Comment-to-DM automation for Instagram &amp; Threads. Turn comments into product links, e-books, and discount codes - automatically.</p>
+                    <p style="margin:10px 0 0; font-size:0.75rem; color:#52525b;">Powered by the Official Meta Graph API</p>
                 </div>
                 <div>
                     <div style="font-weight:600; font-size:0.8125rem; margin-bottom:10px;">Product</div>
                     <div style="display:flex; flex-direction:column; gap:8px; font-size:0.8125rem;">
-                        <a href="#features" style="color:var(--text-muted); text-decoration:none;">Features</a>
-                        <a href="#how" style="color:var(--text-muted); text-decoration:none;">How It Works</a>
-                        <a href="#pricing" style="color:var(--text-muted); text-decoration:none;">Pricing</a>
-                        <a href="#faq" style="color:var(--text-muted); text-decoration:none;">FAQ</a>
+                        <a href="#features" style="color:#4b5563; text-decoration:none;">Features</a>
+                        <a href="#how" style="color:#4b5563; text-decoration:none;">How It Works</a>
+                        <a href="#pricing" style="color:#4b5563; text-decoration:none;">Pricing</a>
+                        <a href="#faq" style="color:#4b5563; text-decoration:none;">FAQ</a>
                     </div>
                 </div>
                 <div>
                     <div style="font-weight:600; font-size:0.8125rem; margin-bottom:10px;">Legal</div>
                     <div style="display:flex; flex-direction:column; gap:8px; font-size:0.8125rem;">
-                        <a href="/privacy" style="color:var(--text-muted); text-decoration:none;">Kebijakan Privasi</a>
-                        <a href="/terms" style="color:var(--text-muted); text-decoration:none;">Ketentuan Layanan</a>
-                        <a href="/data-deletion" style="color:var(--text-muted); text-decoration:none;">Penghapusan Data</a>
+                        <a href="/privacy" style="color:#4b5563; text-decoration:none;">Kebijakan Privasi</a>
+                        <a href="/terms" style="color:#4b5563; text-decoration:none;">Ketentuan Layanan</a>
+                        <a href="/data-deletion" style="color:#4b5563; text-decoration:none;">Penghapusan Data</a>
                     </div>
                 </div>
                 <div>
                     <div style="font-weight:600; font-size:0.8125rem; margin-bottom:10px;">Contact</div>
                     <div style="display:flex; flex-direction:column; gap:8px; font-size:0.8125rem;">
-                        <a href="mailto:aarsydesign@gmail.com" style="color:var(--text-muted); text-decoration:none;">aarsydesign@gmail.com</a>
-                        <a href="mailto:aarsydesign@gmail.com" style="color:var(--text-muted); text-decoration:none;">Need more than 200 accounts? Talk to us</a>
-                        <a href="/login" style="color:var(--text-muted); text-decoration:none;">Sign In</a>
+                        <a href="mailto:aarsydesign@gmail.com" style="color:#4b5563; text-decoration:none;">aarsydesign@gmail.com</a>
+                        <a href="mailto:aarsydesign@gmail.com" style="color:#4b5563; text-decoration:none;">Need more than 200 accounts? Talk to us</a>
+                        <a href="/login" style="color:#4b5563; text-decoration:none;">Sign In</a>
                     </div>
                 </div>
             </div>
-            <div style="border-top:1px solid var(--border-subtle); padding-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.75rem; color:var(--text-subtle);">
+            <div style="border-top:1px solid var(--border-subtle); padding-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:0.75rem; color:#52525b;">
                 <span>&copy; 2026 PushDM by Aarsy Digital Media. All rights reserved.</span>
                 <span>Made for creators &amp; sellers in Indonesia</span>
             </div>

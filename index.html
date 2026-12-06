@@ -1252,6 +1252,24 @@
             }
         }
 
+        /* Mobile layout (QA pass 2026-12-06) */
+        @media (max-width: 860px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; position: sticky; top: 0; flex-direction: column; z-index: 60; }
+            .sidebar-brand { height: 52px; }
+            .sidebar-nav { display: flex; flex-direction: row; overflow-x: auto; padding: 8px; gap: 4px; flex: none; scrollbar-width: none; }
+            .sidebar-nav::-webkit-scrollbar { display: none; }
+            .nav-label { display: none; }
+            .nav-item { white-space: nowrap; flex-shrink: 0; padding: 8px 10px; }
+            .sidebar-footer { padding: 8px 12px; }
+            .main-layout { width: 100%; min-width: 0; }
+            .topbar { flex-wrap: wrap; height: auto; padding: 10px 14px; gap: 8px; }
+            .topbar-actions { flex-wrap: wrap; }
+            .content-body { padding: 14px 14px 20px; }
+            .content-body * { min-width: 0; }
+            .content-body table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        }
+
         /* Custom Monochromatic Modal & Toast System */
         .modal-backdrop {
             position: fixed;
@@ -3147,7 +3165,7 @@
                             <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">For creators getting serious about selling through DMs.</p>
                             <div class="plan-price-row">
                                 <span class="plan-price-val">Rp 19.000</span>
-                                <span class="plan-price-period">/ 30 days</span>
+                                <span class="plan-price-period">/ month</span>
                             </div>
                         </div>
                         <ul class="plan-feature-list">
@@ -3188,7 +3206,7 @@
                             <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">For growing creators and stores that live in their DMs.</p>
                             <div class="plan-price-row">
                                 <span class="plan-price-val">Rp 49.000</span>
-                                <span class="plan-price-period">/ 30 days</span>
+                                <span class="plan-price-period">/ month</span>
                             </div>
                         </div>
                         <ul class="plan-feature-list">
@@ -3232,7 +3250,7 @@
                             <p style="font-size:0.75rem; color:var(--text-muted); margin:0; line-height:1.4;">For agencies and teams managing many clients at once.</p>
                             <div class="plan-price-row">
                                 <span class="plan-price-val">Rp 149.000</span>
-                                <span class="plan-price-period">/ 30 days</span>
+                                <span class="plan-price-period">/ month</span>
                             </div>
                         </div>
                         <ul class="plan-feature-list">
@@ -4706,6 +4724,24 @@
         handleHashChange();
         updateLivePreview();
         loadRules();
+    </script>
+    <script>
+        (function () {
+            try {
+                var plan = (localStorage.getItem('pushdm_intended_plan') || '').toLowerCase();
+                if (!plan) { return; }
+                localStorage.removeItem('pushdm_intended_plan');
+                var plans = { nano: ['Nano', 19000], mega: ['Mega', 49000], gigantic: ['Gigantic', 149000] };
+                if (typeof navigate === 'function') { navigate('billing'); }
+                if (plans[plan]) {
+                    setTimeout(function () {
+                        if (typeof openSubscriptionQRISModal === 'function') {
+                            openSubscriptionQRISModal(plans[plan][0], plans[plan][1]);
+                        }
+                    }, 500);
+                }
+            } catch (e) { /* abaikan */ }
+        })();
     </script>
 </body>
 </html>
