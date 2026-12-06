@@ -417,6 +417,19 @@ async def receive_meta_webhook(request: Request):
 
     return JSONResponse(status_code=200, content={"status": "EVENT_RECEIVED"})
 
+
+@app.get("/sitemap.xml")
+def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://pushdm.biz.id/</loc><lastmod>2026-12-06</lastmod><priority>1.0</priority></url>
+  <url><loc>https://pushdm.biz.id/privacy</loc><lastmod>2026-12-06</lastmod><priority>0.4</priority></url>
+  <url><loc>https://pushdm.biz.id/terms</loc><lastmod>2026-12-06</lastmod><priority>0.4</priority></url>
+  <url><loc>https://pushdm.biz.id/data-deletion</loc><lastmod>2026-12-06</lastmod><priority>0.3</priority></url>
+</urlset>"""
+    return Response(content=xml, media_type="application/xml")
+
+
 # OAuth Callback Meta Facebook Login for Business
 @app.get("/auth/callback")
 def meta_oauth_callback(
