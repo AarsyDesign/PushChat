@@ -4440,10 +4440,8 @@
 
         function initiateMetaOAuth() {
             closeModal();
-            const state = 'st_' + Math.random().toString(36).substring(2, 12);
-            localStorage.setItem('meta_oauth_state', state);
-            const oauthUrl = `https://www.facebook.com/dialog/oauth?client_id=1393954432560968&config_id=2937216566632622&display=popup&override_default_response_type=true&redirect_uri=https%3A%2F%2Fpushdm.biz.id%2Fauth%2Fcallback&response_type=code&state=${state}&prompt=login`;
-            window.location.href = oauthUrl;
+            // State anti-CSRF dibuat & diverifikasi server (cookie), bukan localStorage.
+            window.location.href = '/auth/meta/connect';
         }
 
         async function deleteRule(ruleId) {

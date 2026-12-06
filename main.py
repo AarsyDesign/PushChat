@@ -438,9 +438,69 @@ async def receive_meta_webhook(request: Request):
 
     return JSONResponse(status_code=200, content={"status": "EVENT_RECEIVED"})
 
+
+# --- Login Terpadu Meta (Facebook Login for Business) — infra sendiri ---
+# App ID + Config ID berasal dari aplikasi PushDm Studio (bukan rahasia).
+META_APP_ID = os.getenv("PUSHDM_META_APP_ID", "1393954432560968")
+META_CONFIG_ID = os.getenv("PUSHDM_META_CONFIG_ID", "2937216566632622")
+META_STATE_COOKIE = "pushdm_meta_state"
+
+
+def _meta_redirect_uri() -> str:
+    v = os.getenv("PUSHDM_META_REDIRECT_URI", "").strip()
+    if v:
+        return v
+    try:
+        return pathlib.Path("/opt/data/work/pushchat-staging/meta_redirect_uri.txt").read_text().strip()
+    except Exception:
+        return "https://pushdm.biz.id/auth/callback"
+
+
+def _meta_app_secret() -> str:
+    v = os.getenv("PUSHDM_META_APP_SECRET", "").strip()
+    if v:
+        return v
+    try:
+        return pathlib.Path("/opt/data/work/pushchat-staging/meta_app_secret.txt").read_text().strip()
+    except Exception:
+        return ""
+
+
+def _meta_page(title: str, msg: str, ok: bool) -> HTMLResponse:
+    color = "#10b981" if ok else "#f59e0b"
+    html = f"""<!DOCTYPE html>
+<html><head><title>{title}</title>
+<style>body {{ background:#09090b; color:{color}; font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }}
+.box {{ background:#18181b; border:1px solid #27272a; border-radius:12px; padding:32px; max-width:480px; text-align:center; }}
+p {{ color:#a1a1aa; font-size:14px; line-height:1.6; }}
+a {{ display:inline-block; margin-top:16px; background:#1877f2; color:#fff; text-decoration:none; padding:10px 22px; border-radius:8px; font-size:14px; }}</style>
+</head><body><div class="box"><h2>{title}</h2><p>{msg}</p><a href="/app#accounts">Kembali ke Dashboard</a></div></body></html>"""
+    return HTMLResponse(content=html, status_code=200 if ok else 400)
+
+
+@app.get("/auth/meta/connect")
+def meta_connect():
+    """Mulai Login Terpadu Meta: buat state anti-CSRF (cookie), lalu arahkan
+    ke dialog Facebook Login for Business milik PushDm Studio."""
+    import urllib.parse as _up
+    state = secrets.token_urlsafe(24)
+    params = _up.urlencode({
+        "client_id": META_APP_ID,
+        "config_id": META_CONFIG_ID,
+        "redirect_uri": _meta_redirect_uri(),
+        "response_type": "code",
+        "override_default_response_type": "true",
+        "state": state,
+    })
+    resp = RedirectResponse(url="https://www.facebook.com/dialog/oauth?" + params, status_code=302)
+    resp.set_cookie(META_STATE_COOKIE, state, max_age=600, httponly=True, samesite="lax", secure=True)
+    return resp
+
+
 # OAuth Callback Meta Facebook Login for Business
 @app.get("/auth/callback")
 def meta_oauth_callback(
+    request: Request,
     code: Optional[str] = Query(None),
     state: Optional[str] = Query(None),
     error: Optional[str] = Query(None),
@@ -471,36 +531,53 @@ def meta_oauth_callback(
         """
         return HTMLResponse(content=html_content, status_code=400)
         
-    html_success = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Meta Connected Successfully</title>
-        <style>
-            body {{ background: #09090b; color: #10b981; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-            .box {{ background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 36px; max-width: 480px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }}
-            h2 {{ margin-top: 0; color: #fff; }}
-            p {{ color: #a1a1aa; font-size: 14px; line-height: 1.6; margin-bottom: 24px; }}
-            .pill {{ display: inline-block; background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 16px; border: 1px solid rgba(16, 185, 129, 0.2); }}
-            a {{ display: inline-block; background: #1877f2; color: #fff; text-decoration: none; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 500; }}
-        </style>
-    </head>
-    <body>
-        <div class="box">
-            <div class="pill">Meta OAuth 2.0 Success</div>
-            <h2>Instagram Account Connected!</h2>
-            <p>Your official Meta authorization code has been received. Your Instagram and Threads automation engine is now linked to PushDM.</p>
-            <a href="/app#accounts">Return to PushDM Dashboard</a>
-        </div>
-        <script>
-            setTimeout(() => {{
-                window.location.href = '/app#accounts';
-            }}, 2000);
-        </script>
-    </body>
-    </html>
-    """
-    return HTMLResponse(content=html_success, status_code=200)
+    # --- Alur asli: verifikasi state, lalu tukar code -> token ---
+    expected_state = request.cookies.get(META_STATE_COOKIE, "")
+    if not state or not expected_state or not secrets.compare_digest(state, expected_state):
+        return _meta_page("State Tidak Cocok", "Parameter state tidak cocok dengan sesi koneksi. Demi keamanan, koneksi dibatalkan. Mulai lagi dari dashboard.", False)
+    if not code:
+        return _meta_page("Kode Tidak Diterima", "Facebook tidak mengirim kode otorisasi. Coba hubungkan lagi dari dashboard.", False)
+    app_secret = _meta_app_secret()
+    if not app_secret:
+        return _meta_page(
+            "Kode Diterima — Menunggu App Secret",
+            "Kode otorisasi dari Facebook sudah diterima dan state terverifikasi. Namun App Secret PushDm Studio belum terpasang di server staging ini, jadi pertukaran token BELUM dijalankan dan akun belum terhubung. Pasang App Secret untuk menyelesaikan koneksi.",
+            True,
+        )
+    import urllib.request as _ur
+    import urllib.parse as _up
+    try:
+        form = _up.urlencode({
+            "client_id": META_APP_ID,
+            "client_secret": app_secret,
+            "redirect_uri": _meta_redirect_uri(),
+            "code": code,
+        }).encode()
+        req = _ur.Request("https://graph.facebook.com/v27.0/oauth/access_token", data=form, method="POST")
+        with _ur.urlopen(req, timeout=20) as r:
+            token_data = json.loads(r.read().decode())
+        access_token = token_data.get("access_token", "")
+        if not access_token:
+            raise ValueError("access_token kosong dari Meta")
+        me_req = _ur.Request("https://graph.facebook.com/v27.0/me?fields=id,name&access_token=" + _up.quote(access_token))
+        with _ur.urlopen(me_req, timeout=20) as r:
+            me = json.loads(r.read().decode())
+    except Exception as e:
+        return _meta_page("Pertukaran Token Gagal", f"Meta menolak pertukaran kode: {e}", False)
+    # Simpan token di berkas 600 khusus server staging (tidak masuk repo)
+    try:
+        tok_path = pathlib.Path("/opt/data/work/pushchat-staging/meta_tokens.json")
+        store = {}
+        if tok_path.exists():
+            store = json.loads(tok_path.read_text())
+        store[str(me.get("id", ""))] = {"access_token": access_token, "name": me.get("name", ""), "token_type": token_data.get("token_type", ""), "expires_in": token_data.get("expires_in", 0)}
+        tok_path.write_text(json.dumps(store))
+        tok_path.chmod(0o600)
+        with open("/opt/data/work/pushchat-staging/meta_connections.jsonl", "a") as fh:
+            fh.write(json.dumps({"fb_user_id": me.get("id", ""), "name": me.get("name", ""), "connected_at": __import__("datetime").datetime.utcnow().isoformat() + "Z"}) + "\n")
+    except Exception as e:
+        print(f"Meta connect store error: {e}")
+    return _meta_page("Instagram Terhubung", f"Akun Facebook {me.get('name', '')} berhasil terhubung ke PushDM (staging). Token tersimpan aman di server.", True)
 
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
