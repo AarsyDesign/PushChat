@@ -349,3 +349,54 @@ def insert_dm_dispatch_log(tenant_id: str, rule_id, platform: str, recipient_use
     conn.commit()
     conn.close()
     return log_id
+
+
+# --- Pengguna (login Google) -------------------------------------------------
+def _ensure_users_table(conn) -> None:
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS users ("
+        "id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT DEFAULT '', "
+        "google_sub TEXT DEFAULT '', password_hash TEXT DEFAULT '', "
+        "created_at TEXT DEFAULT '', last_login_at TEXT DEFAULT '')"
+    )
+
+
+def upsert_google_user(email: str, name: str, google_sub: str) -> dict:
+    """Buat pengguna baru dari profil Google, atau perbarui nama/sub dan
+    waktu login terakhir bila email sudah terdaftar. Mengembalikan baris user."""
+    import time as _time
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_users_table(conn)
+        now = _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if row:
+            conn.execute(
+                "UPDATE users SET name = ?, google_sub = ?, last_login_at = ? WHERE email = ?",
+                (name or row["name"] or "", google_sub or "", now, email),
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            return dict(row)
+        uid = "usr_" + os.urandom(6).hex()
+        conn.execute(
+            "INSERT INTO users (id, email, name, google_sub, password_hash, created_at, last_login_at) VALUES (?, ?, ?, ?, '', ?, ?)",
+            (uid, email, name or "", google_sub or "", now, now),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        return dict(row)
+    finally:
+        conn.close()
+
+
+def get_user_by_id(user_id: str):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_users_table(conn)
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()

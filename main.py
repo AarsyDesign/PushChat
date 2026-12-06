@@ -1,12 +1,21 @@
+import base64
+import hashlib
+import hmac
 import json
 import os
+import secrets
+import time
+import urllib.parse
+import urllib.request
 from fastapi import FastAPI, Request, Query, Response, HTTPException
-from fastapi.responses import JSONResponse, FileResponse, HTMLResponse
+from fastapi.responses import JSONResponse, FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from typing import Optional, List
 from database import (
-    init_pushdm_db, 
+    init_pushdm_db,
+    upsert_google_user,
+    get_user_by_id, 
     get_tenant_balance, 
     deduct_credit_for_dm,
     list_rules,
@@ -50,6 +59,175 @@ def serve_login():
     if os.path.exists(login_path):
         return FileResponse(login_path)
     return {"status": "ONLINE", "message": "Login page not found"}
+
+
+# ---------------------------------------------------------------------------
+# Login Google (OAuth 2.0) — menggantikan tombol "Meta Business Login" lama.
+# Kredensial klien Google dibaca dari env PUSHDM_GOOGLE_CLIENT_ID /
+# PUSHDM_GOOGLE_CLIENT_SECRET (dibuat pemilik di Google Cloud Console).
+# Koneksi layanan lain (Instagram/Threads/dll.) dilakukan dari dalam
+# dashboard setelah masuk, bukan lewat tombol login.
+# ---------------------------------------------------------------------------
+GOOGLE_CLIENT_ID = os.getenv("PUSHDM_GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("PUSHDM_GOOGLE_CLIENT_SECRET", "").strip()
+GOOGLE_REDIRECT_URI = os.getenv(
+    "PUSHDM_GOOGLE_REDIRECT_URI", "https://pushdm.biz.id/auth/google/callback"
+).strip()
+SESSION_COOKIE = "pushdm_session"
+OAUTH_STATE_COOKIE = "pushdm_oauth_state"
+SESSION_TTL_SECONDS = 7 * 24 * 3600
+
+
+def _session_secret() -> bytes:
+    env_secret = os.getenv("PUSHDM_SESSION_SECRET", "").strip()
+    if env_secret:
+        return env_secret.encode("utf-8")
+    secret_path = os.path.join(os.path.dirname(__file__), ".session_secret")
+    try:
+        if os.path.exists(secret_path):
+            with open(secret_path, "r", encoding="utf-8") as fh:
+                val = fh.read().strip()
+            if val:
+                return val.encode("utf-8")
+        val = secrets.token_urlsafe(48)
+        with open(secret_path, "w", encoding="utf-8") as fh:
+            fh.write(val)
+        try:
+            os.chmod(secret_path, 0o600)
+        except Exception:
+            pass
+        return val.encode("utf-8")
+    except Exception:
+        return b"pushdm-fallback-secret-change-me"
+
+
+def _make_session_value(user: dict) -> str:
+    payload = {
+        "uid": user["id"],
+        "email": user["email"],
+        "name": user.get("name") or "",
+        "exp": int(time.time()) + SESSION_TTL_SECONDS,
+    }
+    raw = base64.urlsafe_b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
+    sig = hmac.new(_session_secret(), raw.encode("ascii"), hashlib.sha256).hexdigest()
+    return raw + "." + sig
+
+
+def _read_session(request: Request):
+    raw_cookie = request.cookies.get(SESSION_COOKIE) or ""
+    if "." not in raw_cookie:
+        return None
+    raw, sig = raw_cookie.rsplit(".", 1)
+    expect = hmac.new(_session_secret(), raw.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expect):
+        return None
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(raw.encode("ascii")).decode("utf-8"))
+    except Exception:
+        return None
+    if int(payload.get("exp") or 0) < int(time.time()):
+        return None
+    return payload
+
+
+def _http_post_form(url: str, data: dict) -> dict:
+    body = urllib.parse.urlencode(data).encode("utf-8")
+    req = urllib.request.Request(url, data=body, method="POST")
+    req.add_header("Content-Type", "application/x-www-form-urlencoded")
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _http_get_json(url: str, bearer: str) -> dict:
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("Authorization", "Bearer " + bearer)
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+@app.get("/auth/google")
+def google_login_start():
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        return RedirectResponse(url="/login?google=unconfigured", status_code=302)
+    state = secrets.token_urlsafe(24)
+    params = {
+        "client_id": GOOGLE_CLIENT_ID,
+        "redirect_uri": GOOGLE_REDIRECT_URI,
+        "response_type": "code",
+        "scope": "openid email profile",
+        "state": state,
+        "access_type": "online",
+        "prompt": "select_account",
+    }
+    url = "https://accounts.google.com/o/oauth2/v2/auth?" + urllib.parse.urlencode(params)
+    resp = RedirectResponse(url=url, status_code=302)
+    resp.set_cookie(OAUTH_STATE_COOKIE, state, max_age=600, httponly=True, samesite="lax", secure=True)
+    return resp
+
+
+@app.get("/auth/google/callback")
+def google_login_callback(
+    request: Request,
+    code: Optional[str] = Query(None),
+    state: Optional[str] = Query(None),
+    error: Optional[str] = Query(None),
+):
+    if error or not code:
+        return RedirectResponse(url="/login?google=error", status_code=302)
+    expected_state = request.cookies.get(OAUTH_STATE_COOKIE) or ""
+    if not expected_state or not state or not hmac.compare_digest(state, expected_state):
+        return RedirectResponse(url="/login?google=error", status_code=302)
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        return RedirectResponse(url="/login?google=unconfigured", status_code=302)
+    try:
+        token = _http_post_form(
+            "https://oauth2.googleapis.com/token",
+            {
+                "code": code,
+                "client_id": GOOGLE_CLIENT_ID,
+                "client_secret": GOOGLE_CLIENT_SECRET,
+                "redirect_uri": GOOGLE_REDIRECT_URI,
+                "grant_type": "authorization_code",
+            },
+        )
+        access_token = token.get("access_token") or ""
+        if not access_token:
+            return RedirectResponse(url="/login?google=error", status_code=302)
+        info = _http_get_json("https://openidconnect.googleapis.com/v1/userinfo", access_token)
+    except Exception:
+        return RedirectResponse(url="/login?google=error", status_code=302)
+    email = (info.get("email") or "").strip().lower()
+    if not email or info.get("email_verified") is False:
+        return RedirectResponse(url="/login?google=error", status_code=302)
+    user = upsert_google_user(email=email, name=info.get("name") or "", google_sub=info.get("sub") or "")
+    resp = RedirectResponse(url="/app", status_code=302)
+    resp.set_cookie(
+        SESSION_COOKIE, _make_session_value(user),
+        max_age=SESSION_TTL_SECONDS, httponly=True, samesite="lax", secure=True,
+    )
+    resp.delete_cookie(OAUTH_STATE_COOKIE)
+    return resp
+
+
+@app.get("/api/v1/auth/me")
+def auth_me(request: Request):
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    user = get_user_by_id(payload.get("uid") or "")
+    if not user:
+        raise HTTPException(status_code=401, detail="Sesi tidak berlaku lagi.")
+    return {
+        "authenticated": True,
+        "user": {"id": user["id"], "email": user["email"], "name": user.get("name") or ""},
+    }
+
+
+@app.post("/api/v1/auth/logout")
+def auth_logout():
+    resp = JSONResponse(content={"status": "ok"})
+    resp.delete_cookie(SESSION_COOKIE)
+    return resp
 
 # Halaman legal (syarat Pengaturan Dasar aplikasi Meta: URL privasi,
 # ketentuan layanan, dan petunjuk penghapusan data pengguna)
