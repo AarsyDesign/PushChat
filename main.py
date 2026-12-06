@@ -51,6 +51,29 @@ def serve_login():
         return FileResponse(login_path)
     return {"status": "ONLINE", "message": "Login page not found"}
 
+# Halaman legal (syarat Pengaturan Dasar aplikasi Meta: URL privasi,
+# ketentuan layanan, dan petunjuk penghapusan data pengguna)
+@app.get("/privacy")
+def serve_privacy():
+    p = os.path.join(os.path.dirname(__file__), "privacy.html")
+    if os.path.exists(p):
+        return FileResponse(p)
+    return {"status": "NOT_FOUND", "message": "Privacy page not found"}
+
+@app.get("/terms")
+def serve_terms():
+    p = os.path.join(os.path.dirname(__file__), "terms.html")
+    if os.path.exists(p):
+        return FileResponse(p)
+    return {"status": "NOT_FOUND", "message": "Terms page not found"}
+
+@app.get("/data-deletion")
+def serve_data_deletion():
+    p = os.path.join(os.path.dirname(__file__), "data-deletion.html")
+    if os.path.exists(p):
+        return FileResponse(p)
+    return {"status": "NOT_FOUND", "message": "Data deletion page not found"}
+
 @app.get("/health")
 def health_check():
     return {"status": "ok", "service": "pushdm"}
