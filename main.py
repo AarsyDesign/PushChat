@@ -564,6 +564,19 @@ def meta_oauth_callback(
             me = json.loads(r.read().decode())
     except Exception as e:
         return _meta_page("Pertukaran Token Gagal", f"Meta menolak pertukaran kode: {e}", False)
+    # Resolusi Halaman Facebook + akun Instagram tertaut (best-effort)
+    ig_info = {}
+    try:
+        acc_req = _ur.Request("https://graph.facebook.com/v27.0/me/accounts?fields=id,name,instagram_business_account{id,username}&access_token=" + _up.quote(access_token))
+        with _ur.urlopen(acc_req, timeout=20) as r:
+            acc_data = json.loads(r.read().decode())
+        for pg in acc_data.get("data", []):
+            iba = pg.get("instagram_business_account") or {}
+            if iba.get("id"):
+                ig_info = {"page_id": pg.get("id"), "page_name": pg.get("name"), "ig_id": iba.get("id"), "ig_username": iba.get("username")}
+                break
+    except Exception as e:
+        print(f"Meta IG resolve error: {e}")
     # Simpan token di berkas 600 khusus server staging (tidak masuk repo)
     try:
         tok_path = pathlib.Path("/opt/data/work/pushchat-staging/meta_tokens.json")
@@ -574,10 +587,11 @@ def meta_oauth_callback(
         tok_path.write_text(json.dumps(store))
         tok_path.chmod(0o600)
         with open("/opt/data/work/pushchat-staging/meta_connections.jsonl", "a") as fh:
-            fh.write(json.dumps({"fb_user_id": me.get("id", ""), "name": me.get("name", ""), "connected_at": __import__("datetime").datetime.utcnow().isoformat() + "Z"}) + "\n")
+            fh.write(json.dumps({"fb_user_id": me.get("id", ""), "name": me.get("name", ""), "connected_at": __import__("datetime").datetime.utcnow().isoformat() + "Z", **ig_info}) + "\n")
     except Exception as e:
         print(f"Meta connect store error: {e}")
-    return _meta_page("Instagram Terhubung", f"Akun Facebook {me.get('name', '')} berhasil terhubung ke PushDM (staging). Token tersimpan aman di server.", True)
+    ig_note = f" Instagram terhubung: @{ig_info.get('ig_username')}." if ig_info.get("ig_username") else ""
+    return _meta_page("Instagram Terhubung", f"Akun Facebook {me.get('name', '')} berhasil terhubung ke PushDM (staging).{ig_note} Token tersimpan aman di server.", True)
 
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
