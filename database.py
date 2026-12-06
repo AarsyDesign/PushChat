@@ -400,3 +400,77 @@ def get_user_by_id(user_id: str):
         return dict(row) if row else None
     finally:
         conn.close()
+
+
+# --- Login email + kata sandi -------------------------------------------------
+import hashlib as _hashlib
+import hmac as _hmac
+
+
+def _hash_password(password: str) -> str:
+    salt = os.urandom(16)
+    dk = _hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 200_000)
+    return f"pbkdf2_sha256$200000${salt.hex()}${dk.hex()}"
+
+
+def _verify_password(password: str, stored: str) -> bool:
+    try:
+        algo, iters, salt_hex, hash_hex = (stored or "").split("$")
+        if algo != "pbkdf2_sha256":
+            return False
+        dk = _hashlib.pbkdf2_hmac(
+            "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), int(iters)
+        )
+        return _hmac.compare_digest(dk.hex(), hash_hex)
+    except Exception:
+        return False
+
+
+def set_user_password(email: str, password: str, name: str = "") -> dict:
+    """Buat pengguna baru dengan kata sandi, atau pasang/ganti kata sandi
+    pengguna yang sudah ada (dicari berdasarkan email)."""
+    import time as _time
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_users_table(conn)
+        now = _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())
+        pw_hash = _hash_password(password)
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if row:
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE email = ?", (pw_hash, email)
+            )
+            conn.commit()
+            row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+            return dict(row)
+        uid = "usr_" + os.urandom(6).hex()
+        conn.execute(
+            "INSERT INTO users (id, email, name, google_sub, password_hash, created_at, last_login_at) VALUES (?, ?, ?, '', ?, ?, '')",
+            (uid, email, name or "", pw_hash, now),
+        )
+        conn.commit()
+        row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+        return dict(row)
+    finally:
+        conn.close()
+
+
+def authenticate_password_user(email: str, password: str):
+    """Kembalikan dict user bila email+kata sandi cocok, else None."""
+    import time as _time
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_users_table(conn)
+        row = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+        if not row or not row["password_hash"]:
+            return None
+        if not _verify_password(password, row["password_hash"]):
+            return None
+        now = _time.strftime("%Y-%m-%dT%H:%M:%SZ", _time.gmtime())
+        conn.execute("UPDATE users SET last_login_at = ? WHERE id = ?", (now, row["id"]))
+        conn.commit()
+        return dict(row)
+    finally:
+        conn.close()

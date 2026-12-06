@@ -15,7 +15,8 @@ from typing import Optional, List
 from database import (
     init_pushdm_db,
     upsert_google_user,
-    get_user_by_id, 
+    get_user_by_id,
+    authenticate_password_user, 
     get_tenant_balance, 
     deduct_credit_for_dm,
     list_rules,
@@ -206,6 +207,27 @@ def google_login_callback(
         max_age=SESSION_TTL_SECONDS, httponly=True, samesite="lax", secure=True,
     )
     resp.delete_cookie(OAUTH_STATE_COOKIE)
+    return resp
+
+
+class PasswordLoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+@app.post("/api/v1/auth/login")
+def password_login(req: PasswordLoginRequest):
+    """Login email + kata sandi (sementara, sampai login Google aktif).
+    Berhasil -> cookie sesi yang sama seperti login Google."""
+    email = (req.email or "").strip().lower()
+    user = authenticate_password_user(email, req.password or "")
+    if not user:
+        raise HTTPException(status_code=401, detail="Email atau kata sandi salah.")
+    resp = JSONResponse(content={"status": "ok", "user": {"id": user["id"], "email": user["email"], "name": user.get("name") or ""}})
+    resp.set_cookie(
+        SESSION_COOKIE, _make_session_value(user),
+        max_age=SESSION_TTL_SECONDS, httponly=True, samesite="lax", secure=True,
+    )
     return resp
 
 
