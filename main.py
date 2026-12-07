@@ -834,6 +834,72 @@ def meta_connected_accounts(request: Request):
     }
 
 
+
+class MetaDisconnectRequest(BaseModel):
+    ig_id: str
+
+
+@app.post("/api/v1/meta/disconnect")
+def meta_disconnect(req: MetaDisconnectRequest, request: Request):
+    """Putuskan koneksi akun Instagram (staging).
+
+    Menghapus akun dari store resolusi; token pemilik di meta_tokens.json
+    ikut dihapus hanya bila tidak ada akun lain yang memakai pemilik yang
+    sama. Murni penghapusan di server PushDM (tanpa panggilan Graph API);
+    peristiwa dicatat ke meta_connections.jsonl sebagai event disconnect.
+    """
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    ig_id = (req.ig_id or "").strip()
+    if not ig_id:
+        raise HTTPException(status_code=400, detail="ig_id wajib diisi.")
+    store = _load_resolved_accounts_store()
+    target = None
+    remaining = []
+    for acc in store.get("accounts", []):
+        if target is None and str(acc.get("ig_id")) == ig_id:
+            target = acc
+        else:
+            remaining.append(acc)
+    if target is None:
+        raise HTTPException(status_code=404, detail="Akun tidak ditemukan pada daftar terhubung.")
+    owner_id = target.get("fb_user_id")
+    store["accounts"] = remaining
+    store["updated_at"] = __import__("datetime").datetime.utcnow().isoformat() + "Z"
+    _save_resolved_accounts_store(store)
+    token_removed = False
+    if owner_id and not any(str(a.get("fb_user_id")) == str(owner_id) for a in remaining):
+        try:
+            tokens = {}
+            if META_TOKENS_PATH.exists():
+                tokens = json.loads(META_TOKENS_PATH.read_text())
+            if owner_id in tokens:
+                del tokens[owner_id]
+                META_TOKENS_PATH.write_text(json.dumps(tokens, indent=1))
+                META_TOKENS_PATH.chmod(0o600)
+                token_removed = True
+        except Exception as e:
+            print(f"Meta disconnect token cleanup error: {e}")
+    try:
+        with open("/opt/data/work/pushchat-staging/meta_connections.jsonl", "a") as fh:
+            fh.write(json.dumps({
+                "event": "disconnect",
+                "ig_id": target.get("ig_id"),
+                "username": target.get("username"),
+                "fb_user_id": owner_id,
+                "token_removed": token_removed,
+                "disconnected_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+            }) + "\n")
+    except Exception as e:
+        print(f"Meta disconnect audit log error: {e}")
+    return {
+        "status": "success",
+        "disconnected": {"ig_id": target.get("ig_id"), "username": target.get("username")},
+        "token_removed": token_removed,
+    }
+
+
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
 def check_shared_balance(tenant_id: str):
