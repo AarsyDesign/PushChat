@@ -4,34 +4,92 @@ import requests
 import random
 import logging
 from typing import Optional, Dict, Any
-from database import PUSHCHAT_DB_PATH, list_rules
+from database import PUSHCHAT_DB_PATH, list_rules, insert_dm_dispatch_log
 
 logger = logging.getLogger("pushdm_engine")
 
 META_GRAPH_URL = "https://graph.facebook.com/v21.0"
 
 def get_account_token(account_username: Optional[str] = None) -> Optional[Dict[str, str]]:
-    """Ambil access token dan IG ID untuk akun Instagram yang terhubung."""
-    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
-    c = conn.cursor()
-    if account_username:
-        row = c.execute(
-            "SELECT access_token, account_id, account_username FROM ig_connected_accounts WHERE account_username = ? AND status = 'ACTIVE'",
-            (account_username,)
-        ).fetchone()
-    else:
-        row = c.execute(
-            "SELECT access_token, account_id, account_username FROM ig_connected_accounts WHERE status = 'ACTIVE' LIMIT 1"
-        ).fetchone()
-    conn.close()
-    
-    if not row:
+    """Ambil access token dan IG ID untuk akun Instagram yang terhubung.
+
+    JEMBATAN TOKEN (staging, 2026-12-08): satu-satunya sumber adalah store
+    koneksi Login Terpadu -- meta_resolved_accounts.json (akun hasil
+    resolusi) + meta_tokens.json (token system user per fb_user_id) --
+    dibaca segar pada setiap panggilan, tanpa cache. Token lama di tabel
+    ig_connected_accounts TIDAK pernah dipakai lagi. Bila koneksi
+    diputuskan dari dashboard (entri hilang dari kedua store), fungsi ini
+    mengembalikan None sehingga engine tidak bisa bertindak atas akun itu.
+    """
+    import json as _json
+    import pathlib as _pathlib
+
+    base = _pathlib.Path("/opt/data/work/pushchat-staging")
+    try:
+        resolved = _json.loads((base / "meta_resolved_accounts.json").read_text())
+        accounts = resolved.get("accounts", []) if isinstance(resolved, dict) else []
+    except Exception:
+        accounts = []
+    try:
+        tokens = _json.loads((base / "meta_tokens.json").read_text())
+        if not isinstance(tokens, dict):
+            tokens = {}
+    except Exception:
+        tokens = {}
+
+    chosen = None
+    for acc in accounts:
+        if account_username and (acc.get("username") or "").lower() != account_username.lower():
+            continue
+        chosen = acc
+        break
+    if not chosen:
+        return None
+    entry = tokens.get(chosen.get("fb_user_id") or "", {})
+    token = entry.get("access_token") if isinstance(entry, dict) else None
+    if not token:
         return None
     return {
-        "access_token": row[0],
-        "account_id": row[1],
-        "account_username": row[2]
+        "access_token": token,
+        "account_id": chosen.get("ig_id"),
+        "account_username": chosen.get("username")
     }
+
+def _comment_already_processed(comment_id: str) -> bool:
+    """Dedupe jalur webhook Meta memakai tabel processed_comments
+    (skema sama seperti milik comment_worker jalur polling)."""
+    try:
+        conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS processed_comments (
+                comment_id TEXT PRIMARY KEY,
+                username TEXT,
+                text TEXT,
+                processed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        row = conn.execute(
+            "SELECT comment_id FROM processed_comments WHERE comment_id = ?",
+            (comment_id,)
+        ).fetchone()
+        conn.commit()
+        conn.close()
+        return row is not None
+    except Exception as e:
+        logger.error(f"Dedupe check error: {e}")
+        return False
+
+def _mark_comment_processed(comment_id: str, username: str, text: str):
+    try:
+        conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+        conn.execute(
+            "INSERT OR REPLACE INTO processed_comments (comment_id, username, text) VALUES (?, ?, ?)",
+            (comment_id, username, text)
+        )
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        logger.error(f"Dedupe mark error: {e}")
 
 def reply_public_comment(comment_id: str, message: str, access_token: str) -> bool:
     """Kirim balasan publik ke komentar user."""
@@ -199,6 +257,14 @@ def process_comment_event(event_data: Dict[str, Any]):
             return
 
         logger.info(f"Matched rule: '{matched_rule['rule_name']}' for comment: '{text}' by @{from_username}")
+
+        # Dedupe jalur webhook Meta: event yang sama (Meta dapat mengirim
+        # ulang) tidak boleh memicu DM dua kali. Penandaan dilakukan
+        # sebelum pengiriman agar pengiriman ulang selalu terlewat.
+        if _comment_already_processed(comment_id):
+            logger.info(f"Duplicate comment event skipped (dedupe): {comment_id}")
+            return
+        _mark_comment_processed(comment_id, from_username, text)
         token = acc["access_token"]
 
         # 1. Kirim balasan komentar publik jika dikonfigurasi
@@ -226,6 +292,20 @@ def process_comment_event(event_data: Dict[str, Any]):
             button_url=btn_url,
             access_token=token
         )
+
+        # Catat setiap percobaan kirim jalur webhook Meta ke dispatch log
+        try:
+            insert_dm_dispatch_log(
+                tenant_id="tnt_demo",
+                rule_id=matched_rule["id"],
+                platform="instagram",
+                recipient_username=from_username or "",
+                trigger_comment=text,
+                status="SUCCESS" if dm_success else "FAILED",
+                credits_deducted=1 if dm_success else 0,
+            )
+        except Exception as log_err:
+            logger.error(f"Dispatch log write error: {log_err}")
 
         # Update counter triggered di database
         if dm_success:

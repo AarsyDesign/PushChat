@@ -402,7 +402,24 @@ def verify_meta_webhook(
 
 @app.post("/api/v1/meta/webhook")
 async def receive_meta_webhook(request: Request):
-    payload = await request.json()
+    raw_body = await request.body()
+    # Verifikasi tanda tangan Meta: header X-Hub-Signature-256 harus sama
+    # dengan "sha256=" + HMAC-SHA256(raw body, App Secret), dibandingkan
+    # secara constant-time. Event tanpa tanda tangan sah ditolak 403 dan
+    # tidak dicatat/diproses sama sekali.
+    sig_header = request.headers.get("x-hub-signature-256", "")
+    app_secret = _meta_app_secret()
+    expected_sig = ""
+    if app_secret:
+        expected_sig = "sha256=" + hmac.new(
+            app_secret.encode("utf-8"), raw_body, hashlib.sha256
+        ).hexdigest()
+    if not expected_sig or not hmac.compare_digest(sig_header, expected_sig):
+        raise HTTPException(status_code=403, detail="Invalid webhook signature")
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON body")
     
     # Proses webhook events asynchronously agar Meta langsung menerima response 200 OK (< 2 detik)
     try:
