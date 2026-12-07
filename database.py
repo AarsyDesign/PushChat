@@ -351,6 +351,30 @@ def insert_dm_dispatch_log(tenant_id: str, rule_id, platform: str, recipient_use
     return log_id
 
 
+def get_dispatch_stats(tenant_id: str) -> dict:
+    """Statistik pengiriman DM dari dm_dispatch_logs untuk satu tenant.
+
+    Mengembalikan total percobaan, jumlah SUCCESS, jumlah FAILED, dan
+    success_rate dalam persen (None bila belum ada log sama sekali).
+    """
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        row = conn.execute("""
+            SELECT COUNT(*) AS total,
+                   SUM(CASE WHEN status = 'SUCCESS' THEN 1 ELSE 0 END) AS success,
+                   SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END) AS failed
+            FROM dm_dispatch_logs WHERE tenant_id = ?
+        """, (tenant_id,)).fetchone()
+    finally:
+        conn.close()
+    total = row[0] or 0
+    success = row[1] or 0
+    failed = row[2] or 0
+    success_rate = round(success * 100 / total) if total else None
+    return {"total": total, "success": success, "failed": failed,
+            "success_rate": success_rate}
+
+
 # --- Pengguna (login Google) -------------------------------------------------
 def _ensure_users_table(conn) -> None:
     conn.execute(

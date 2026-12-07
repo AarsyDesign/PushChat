@@ -18,7 +18,8 @@ from database import (
     upsert_google_user,
     get_user_by_id,
     authenticate_password_user, 
-    get_tenant_balance, 
+    get_tenant_balance,
+    get_dispatch_stats,
     deduct_credit_for_dm,
     list_rules,
     create_rule,
@@ -926,3 +927,17 @@ def check_shared_balance(tenant_id: str):
         "shared_pushnotif_credits": balance,
         "unit_rate_dm": 1
     }
+
+
+@app.get("/api/v1/tenant/{tenant_id}/dispatch-stats")
+def tenant_dispatch_stats(tenant_id: str, request: Request):
+    """Statistik pengiriman DM (dm_dispatch_logs) untuk kartu Overview.
+
+    Baca-saja dan wajib sesi login, mengikuti pola endpoint
+    connected-accounts. Tidak memuat data token apa pun.
+    """
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    stats = get_dispatch_stats(tenant_id)
+    return {"status": "success", "tenant_id": tenant_id, **stats}

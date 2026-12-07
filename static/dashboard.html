@@ -2339,24 +2339,24 @@
                 <!-- Metric Performance Cards -->
                 <div class="metric-grid">
                     <div class="metric-card">
-                        <div class="metric-label">Active Subscription</div>
-                        <div class="metric-value">Creator Pro</div>
-                        <div class="metric-sub">Unlimited DM Volume &bull; Flat Prepaid</div>
+                        <div class="metric-label">Connected Accounts</div>
+                        <div class="metric-value" id="stat-connected-accounts">&ndash;</div>
+                        <div class="metric-sub" id="stat-connected-accounts-sub">Loading&hellip;</div>
                     </div>
                     <div class="metric-card">
-                        <div class="metric-label">Total DMs Dispatched</div>
-                        <div class="metric-value" id="stat-total-dm">0</div>
-                        <div class="metric-sub">100% Delivery Success Rate</div>
+                        <div class="metric-label">Active Rules</div>
+                        <div class="metric-value" id="stat-active-rules-count">&ndash;</div>
+                        <div class="metric-sub" id="stat-active-rules-sub">Loading&hellip;</div>
                     </div>
                     <div class="metric-card">
-                        <div class="metric-label">Link Clicks & Conversions</div>
-                        <div class="metric-value">0</div>
-                        <div class="metric-sub">0% CTR on CTA Buttons</div>
+                        <div class="metric-label">DMs Sent</div>
+                        <div class="metric-value" id="stat-dms-sent">&ndash;</div>
+                        <div class="metric-sub" id="stat-dms-sent-sub">Loading&hellip;</div>
                     </div>
                     <div class="metric-card">
-                        <div class="metric-label">Followers Gained (Gate)</div>
-                        <div class="metric-value">0</div>
-                        <div class="metric-sub">Via Smart Follow-Gate Enforcer</div>
+                        <div class="metric-label">Delivery Success Rate</div>
+                        <div class="metric-value" id="stat-success-rate">&ndash;</div>
+                        <div class="metric-sub" id="stat-success-rate-sub">Loading&hellip;</div>
                     </div>
                 </div>
 
@@ -2368,21 +2368,21 @@
                     </div>
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 8px;">
                         <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
-                            <div style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-main); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">1</div>
+                            <div id="gs-badge-1" style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-subtle); color: var(--text-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">1</div>
                             <div>
                                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">1. Connect Instagram</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Connect an Instagram account via Meta Graph API to get started.</div>
                             </div>
                         </div>
                         <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
-                            <div style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-main); color: var(--text-main); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">2</div>
+                            <div id="gs-badge-2" style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-subtle); color: var(--text-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">2</div>
                             <div>
                                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">2. Create Your First Rule</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Define trigger keywords (e.g. "price", "link") and auto-reply templates.</div>
                             </div>
                         </div>
                         <div style="border: 1px solid var(--border-color); border-radius: 6px; padding: 14px; background: var(--bg-surface-subtle); display: flex; gap: 12px; align-items: flex-start;">
-                            <div style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-subtle); color: var(--text-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">3</div>
+                            <div id="gs-badge-3" style="width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-subtle); color: var(--text-subtle); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;">3</div>
                             <div>
                                 <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-main);">3. Test Live Comment</div>
                                 <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">Comment on your post from any user account to test instant DM delivery.</div>
@@ -3633,6 +3633,7 @@
                 activeView.classList.add('active');
             }
             if (route === 'accounts') loadConnectedAccounts();
+            if (route === 'dashboard') loadOverviewStats();
         }
 
         // Connected Meta Accounts: render dari data asli server (endpoint staging)
@@ -3734,6 +3735,77 @@
             }
         }
 
+        // Overview: kartu statistik + langkah Getting Started, semua dari data asli
+        function setGettingStartedStep(num, done) {
+            const badge = document.getElementById('gs-badge-' + num);
+            if (!badge) return;
+            if (done) {
+                badge.textContent = '✓';
+                badge.style.borderColor = 'var(--text-main)';
+                badge.style.background = 'var(--text-main)';
+                badge.style.color = 'var(--bg-surface)';
+            } else {
+                badge.textContent = String(num);
+                badge.style.borderColor = 'var(--text-subtle)';
+                badge.style.background = 'transparent';
+                badge.style.color = 'var(--text-subtle)';
+            }
+        }
+
+        function renderOverviewStats(accounts, rules, stats) {
+            const accVal = document.getElementById('stat-connected-accounts');
+            const accSub = document.getElementById('stat-connected-accounts-sub');
+            if (accVal) accVal.textContent = accounts.length;
+            if (accSub) accSub.textContent = accounts.length
+                ? accounts.map(a => '@' + (a.username || '')).join(', ')
+                : 'No account connected yet';
+
+            const activeRules = rules.filter(r => r.is_active === 1 || r.is_active === true).length;
+            const ruleVal = document.getElementById('stat-active-rules-count');
+            const ruleSub = document.getElementById('stat-active-rules-sub');
+            if (ruleVal) ruleVal.textContent = activeRules;
+            if (ruleSub) ruleSub.textContent = rules.length
+                ? activeRules + ' of ' + rules.length + ' rules active'
+                : 'No rules configured yet';
+
+            if (stats) {
+                const sentVal = document.getElementById('stat-dms-sent');
+                const sentSub = document.getElementById('stat-dms-sent-sub');
+                const rateVal = document.getElementById('stat-success-rate');
+                const rateSub = document.getElementById('stat-success-rate-sub');
+                if (sentVal) sentVal.textContent = stats.success;
+                if (sentSub) sentSub.textContent = stats.total
+                    ? stats.total + ' dispatch attempt' + (stats.total !== 1 ? 's' : '') + ' logged'
+                    : 'No dispatches yet';
+                if (rateVal) rateVal.textContent = (stats.success_rate === null || stats.success_rate === undefined)
+                    ? '–' : stats.success_rate + '%';
+                if (rateSub) rateSub.textContent = stats.total
+                    ? stats.success + ' of ' + stats.total + ' dispatches delivered'
+                    : 'No dispatches yet';
+            }
+
+            setGettingStartedStep(1, accounts.length >= 1);
+            setGettingStartedStep(2, rules.length >= 1);
+            setGettingStartedStep(3, !!stats && stats.success >= 1);
+        }
+
+        async function loadOverviewStats() {
+            try {
+                const [accRes, rulesRes, statsRes] = await Promise.all([
+                    fetch('/api/v1/meta/connected-accounts'),
+                    fetch(`/api/v1/rules?tenant_id=${TENANT_ID}`),
+                    fetch(`/api/v1/tenant/${TENANT_ID}/dispatch-stats`)
+                ]);
+                let accounts = [], rules = [], stats = null;
+                if (accRes.ok) { const d = await accRes.json(); accounts = d.accounts || []; }
+                if (rulesRes.ok) { const d = await rulesRes.json(); rules = d.rules || []; }
+                if (statsRes.ok) { stats = await statsRes.json(); }
+                renderOverviewStats(accounts, rules, stats);
+            } catch (e) {
+                // Biarkan tampilan terakhir apa adanya.
+            }
+        }
+
         // Putuskan koneksi Meta: modal konfirmasi + endpoint disconnect (staging)
         let disconnectTargetId = null;
 
@@ -3785,13 +3857,14 @@
                 closeModal();
                 showToast('Koneksi akun berhasil diputuskan.');
                 loadConnectedAccounts();
+                loadOverviewStats();
             } catch (e) {
                 if (errBox) { errBox.style.display = 'block'; errBox.textContent = 'Gagal memutuskan koneksi: ' + e.message + ' Silakan coba lagi.'; }
                 if (btn) { btn.disabled = false; btn.textContent = 'Ya, Putuskan'; }
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => { loadConnectedAccounts(); });
+        document.addEventListener('DOMContentLoaded', () => { loadConnectedAccounts(); loadOverviewStats(); });
 
         function handleHashChange() {
             const hash = window.location.hash.replace('#', '') || 'dashboard';
