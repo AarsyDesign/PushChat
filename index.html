@@ -2309,11 +2309,9 @@
                     </button>
                     <div class="account-dropdown-menu" id="account-dropdown-menu">
                         <div style="font-size:0.6875rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--text-muted); padding:4px 8px 6px; border-bottom:1px solid var(--border-color); margin-bottom:4px;">
-                            Active Workspaces (0)
+                            Active Workspaces (<span id="workspace-count-num">0</span>)
                         </div>
-                        <div style="padding:6px 8px; font-size:0.75rem; color:var(--text-muted);">
-                            Belum ada akun terhubung
-                        </div>
+                        <div id="account-dropdown-list" style="padding:6px 8px; font-size:0.75rem; color:var(--text-muted);">Belum ada akun terhubung</div>
                         <!-- Add client accounts as you grow -->
                         <div style="border-top:1px solid var(--border-color); margin-top:4px; padding-top:4px;">
                             <a href="#accounts" onclick="navigate('accounts', event); toggleAccountDropdown();" style="display:flex; align-items:center; gap:6px; padding:6px 8px; font-size:0.75rem; color:var(--text-main); text-decoration:none; border-radius:4px;">
@@ -2994,7 +2992,7 @@
                 <div class="accounts-header-banner">
                     <div class="tier-indicator">
                         <div>
-                            <div style="font-size:0.875rem; font-weight:600; color:var(--text-main);">0 Akun Terhubung</div>
+                            <div id="accounts-count-label" style="font-size:0.875rem; font-weight:600; color:var(--text-main);">0 Akun Terhubung</div>
                             <div style="font-size:0.75rem; color:var(--text-muted);">Official Meta Graph API connection for automated Comment-to-DM workflows.</div>
                         </div>
                     </div>
@@ -3634,7 +3632,105 @@
             if (activeView) {
                 activeView.classList.add('active');
             }
+            if (route === 'accounts') loadConnectedAccounts();
         }
+
+        // Connected Meta Accounts: render dari data asli server (endpoint staging)
+        function accountsEmptyStateHtml() {
+            return `
+                    <div class="account-card">
+                        <div style="text-align:center; padding:36px 24px;">
+                            <h4 style="font-size:0.9375rem; color:var(--text-main); margin-bottom:8px;">Belum ada akun Instagram yang terhubung</h4>
+                            <p style="font-size:0.8125rem; color:var(--text-muted); line-height:1.5; max-width:440px; margin:0 auto;">Hubungkan akun Instagram lewat tombol "+ Connect Client Account" di atas. Setelah proses koneksi di Meta selesai, akun yang terhubung akan tampil di sini.</p>
+                        </div>
+                    </div>`;
+        }
+
+        function accountInitials(name, username) {
+            const src = (name || username || '?').trim();
+            const parts = src.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return src.slice(0, 2).toUpperCase();
+        }
+
+        function renderConnectedAccounts(accounts, webhookFields) {
+            const grid = document.getElementById('accounts-cards-grid');
+            const countLabel = document.getElementById('accounts-count-label');
+            const chipLabel = document.getElementById('active-account-label');
+            const wsNum = document.getElementById('workspace-count-num');
+            const ddList = document.getElementById('account-dropdown-list');
+            const n = accounts.length;
+            if (countLabel) countLabel.textContent = n + ' Akun Terhubung';
+            if (wsNum) wsNum.textContent = n;
+            if (!n) {
+                if (grid) grid.innerHTML = accountsEmptyStateHtml();
+                if (chipLabel) chipLabel.textContent = 'Belum ada akun terhubung';
+                if (ddList) ddList.innerHTML = 'Belum ada akun terhubung';
+                return;
+            }
+            const fieldsText = (webhookFields && webhookFields.length) ? webhookFields.join(', ') : '-';
+            if (grid) {
+                grid.innerHTML = accounts.map(a => `
+                    <div class="account-card active-connected">
+                        <div>
+                            <div class="account-card-top">
+                                <div class="account-avatar-wrap">
+                                    <div class="account-ig-avatar">
+                                        ${escapeHtml(accountInitials(a.name, a.username))}
+                                        <div class="account-status-dot" title="Terhubung"></div>
+                                    </div>
+                                    <div class="account-details">
+                                        <h4>@${escapeHtml(a.username || '')}</h4>
+                                        <div class="account-meta-line">
+                                            <span>${escapeHtml(a.name || 'Instagram')}</span>
+                                            <span>&bull;</span>
+                                            <span style="color:var(--text-main); font-weight:500;">Terhubung</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="status-pill following" style="font-size:0.625rem; padding:2px 8px;">Terhubung</span>
+                            </div>
+                            <div class="meta-bridge-info">
+                                ${a.page_id ? `<div class="bridge-row"><span class="bridge-label">Linked Page</span><span class="bridge-val">${escapeHtml(a.page_name || '')} (ID: ${escapeHtml(a.page_id)})</span></div>` : ''}
+                                <div class="bridge-row">
+                                    <span class="bridge-label">Instagram ID</span>
+                                    <span class="bridge-val">${escapeHtml(a.ig_id || '')}</span>
+                                </div>
+                                <div class="bridge-row">
+                                    <span class="bridge-label">Koneksi Facebook</span>
+                                    <span class="bridge-val">${escapeHtml(a.connection_name || '')}</span>
+                                </div>
+                                <div class="bridge-row">
+                                    <span class="bridge-label">OAuth Token Status</span>
+                                    <span class="bridge-val">${a.token_stored ? 'Tersimpan aman di server' : 'Tidak tersedia'}</span>
+                                </div>
+                                <div class="bridge-row">
+                                    <span class="bridge-label">Webhooks</span>
+                                    <span class="bridge-val">${escapeHtml(fieldsText)}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`).join('');
+            }
+            const first = accounts[0];
+            if (chipLabel && first.username) chipLabel.textContent = '@' + first.username + ' (Instagram)';
+            if (ddList) {
+                ddList.innerHTML = accounts.map(a => `<div style="padding:2px 0;">@${escapeHtml(a.username || '')}</div>`).join('');
+            }
+        }
+
+        async function loadConnectedAccounts() {
+            try {
+                const res = await fetch('/api/v1/meta/connected-accounts');
+                if (!res.ok) return;
+                const data = await res.json();
+                renderConnectedAccounts(data.accounts || [], data.webhook_fields || []);
+            } catch (e) {
+                // Biarkan tampilan terakhir apa adanya.
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { loadConnectedAccounts(); });
 
         function handleHashChange() {
             const hash = window.location.hash.replace('#', '') || 'dashboard';

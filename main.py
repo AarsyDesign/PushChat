@@ -703,6 +703,137 @@ def meta_oauth_callback(
         page_name=ig_info.get("page_name", ""),
     )
 
+# --- Jembatan penautan akun Meta (staging) ---
+# Resolusi akun Instagram dari koneksi Login Terpadu yang tersimpan, agar
+# dashboard menampilkan data asli (bukan contoh statis). Hanya panggilan
+# GET ke Graph API; nilai token tidak pernah dikembalikan ke klien.
+META_TOKENS_PATH = pathlib.Path("/opt/data/work/pushchat-staging/meta_tokens.json")
+META_RESOLVED_PATH = pathlib.Path("/opt/data/work/pushchat-staging/meta_resolved_accounts.json")
+
+
+def _load_resolved_accounts_store():
+    try:
+        data = json.loads(META_RESOLVED_PATH.read_text())
+        if isinstance(data, dict) and isinstance(data.get("accounts"), list):
+            return data
+    except Exception:
+        pass
+    return {"accounts": [], "webhook_fields": [], "updated_at": ""}
+
+
+def _save_resolved_accounts_store(payload):
+    try:
+        META_RESOLVED_PATH.write_text(json.dumps(payload, indent=1))
+        META_RESOLVED_PATH.chmod(0o600)
+    except Exception as e:
+        print(f"Meta resolved store write error: {e}")
+
+
+def _graph_get_json(path, access_token, fields=None):
+    import urllib.request as _ur
+    import urllib.parse as _up
+    params = {"access_token": access_token}
+    if fields:
+        params["fields"] = fields
+    req = _ur.Request("https://graph.facebook.com/v27.0" + path + "?" + _up.urlencode(params))
+    with _ur.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode())
+
+
+def _meta_webhook_fields():
+    """Kolom langganan webhook tingkat aplikasi (objek instagram), dari Graph API."""
+    secret = _meta_app_secret()
+    if not secret:
+        return []
+    try:
+        data = _graph_get_json(f"/{META_APP_ID}/subscriptions", f"{META_APP_ID}|{secret}")
+        for sub in data.get("data", []):
+            if sub.get("object") == "instagram" and sub.get("active"):
+                return [f.get("name") for f in sub.get("fields", []) if f.get("name")]
+    except Exception as e:
+        print(f"Meta subscriptions read error: {e}")
+    return []
+
+
+def _resolve_meta_connected_accounts():
+    """Resolusi akun IG tertaut dari token system user tersimpan.
+
+    Jalur bukti: GET /{fb_user_id}/assigned_instagram_accounts (aset yang
+    di-assign ke system user di Business Settings), dicocokkan dengan
+    GET /{fb_user_id}/assigned_pages untuk halaman tertaut. Mengembalikan
+    payload store terbaru dan menyimpannya; melempar exception bila
+    resolusi gagal total agar pemanggil bisa jatuh ke cache.
+    """
+    store = {}
+    if META_TOKENS_PATH.exists():
+        store = json.loads(META_TOKENS_PATH.read_text())
+    accounts = []
+    resolved_any = False
+    for fb_user_id, entry in (store or {}).items():
+        token = (entry or {}).get("access_token") or ""
+        if not token:
+            continue
+        pages = []
+        try:
+            pdata = _graph_get_json(
+                f"/{fb_user_id}/assigned_pages", token,
+                fields="id,name,instagram_business_account{id,username}")
+            pages = pdata.get("data", []) or []
+        except Exception:
+            pages = []
+        data = _graph_get_json(
+            f"/{fb_user_id}/assigned_instagram_accounts", token,
+            fields="id,username,name")
+        resolved_any = True
+        for ig in data.get("data", []) or []:
+            page_id, page_name = None, None
+            for pg in pages:
+                iba = pg.get("instagram_business_account") or {}
+                if iba.get("id") == ig.get("id"):
+                    page_id, page_name = pg.get("id"), pg.get("name")
+                    break
+            accounts.append({
+                "ig_id": ig.get("id"),
+                "username": ig.get("username"),
+                "name": ig.get("name"),
+                "page_id": page_id,
+                "page_name": page_name,
+                "fb_user_id": fb_user_id,
+                "connection_name": entry.get("name", ""),
+                "token_stored": True,
+            })
+    if not resolved_any:
+        raise RuntimeError("Tidak ada token koneksi Meta yang bisa dibaca.")
+    payload = {
+        "accounts": accounts,
+        "webhook_fields": _meta_webhook_fields(),
+        "updated_at": __import__("datetime").datetime.utcnow().isoformat() + "Z",
+    }
+    _save_resolved_accounts_store(payload)
+    return payload
+
+
+@app.get("/api/v1/meta/connected-accounts")
+def meta_connected_accounts(request: Request):
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    source = "live"
+    try:
+        data = _resolve_meta_connected_accounts()
+    except Exception as e:
+        print(f"Meta connected-accounts resolve error: {e}")
+        data = _load_resolved_accounts_store()
+        source = "cache"
+    return {
+        "status": "success",
+        "source": source,
+        "accounts": data.get("accounts", []),
+        "webhook_fields": data.get("webhook_fields", []),
+        "updated_at": data.get("updated_at", ""),
+    }
+
+
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
 def check_shared_balance(tenant_id: str):
