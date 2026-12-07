@@ -466,16 +466,116 @@ def _meta_app_secret() -> str:
         return ""
 
 
-def _meta_page(title: str, msg: str, ok: bool) -> HTMLResponse:
-    color = "#10b981" if ok else "#f59e0b"
-    html = f"""<!DOCTYPE html>
-<html><head><title>{title}</title>
-<style>body {{ background:#09090b; color:{color}; font-family:sans-serif; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; }}
-.box {{ background:#18181b; border:1px solid #27272a; border-radius:12px; padding:32px; max-width:480px; text-align:center; }}
-p {{ color:#a1a1aa; font-size:14px; line-height:1.6; }}
-a {{ display:inline-block; margin-top:16px; background:#1877f2; color:#fff; text-decoration:none; padding:10px 22px; border-radius:8px; font-size:14px; }}</style>
-</head><body><div class="box"><h2>{title}</h2><p>{msg}</p><a href="/app#accounts">Kembali ke Dashboard</a></div></body></html>"""
-    return HTMLResponse(content=html, status_code=200 if ok else 400)
+_META_BADGES = {
+    "success": ("TERHUBUNG", "#ECFDF5", "#A7F3D0", "#059669"),
+    "cancel": ("DIBATALKAN", "#F4F4F5", "#E4E4E7", "#52525B"),
+    "error": ("BELUM BERHASIL", "#FFFBEB", "#FDE68A", "#B45309"),
+}
+
+_META_ICON_BG = {
+    "success": ("#ECFDF5", "#A7F3D0"),
+    "cancel": ("#F4F4F5", "#E4E4E7"),
+    "error": ("#FFFBEB", "#FDE68A"),
+}
+
+_META_ICONS = {
+    "success": '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.5 2.5 4.7-5.3"/></svg>',
+    "cancel": '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#71717A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    "error": '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
+}
+
+
+def _meta_result_page(kind: str, title: str, message: str, status_code: int,
+                      fb_name: str = "", ig_username: str = "", page_name: str = "") -> HTMLResponse:
+    """Halaman hasil koneksi Meta (sukses, batal, error) bermerek PushDM.
+
+    Murni presentasi, tidak ada logika koneksi di sini. Nilai identitas yang
+    berasal dari Meta selalu di-escape sebelum ditampilkan.
+    """
+    import html as _h
+
+    badge_text, badge_bg, badge_border, badge_color = _META_BADGES.get(kind, _META_BADGES["error"])
+    icon_bg, icon_border = _META_ICON_BG.get(kind, _META_ICON_BG["error"])
+    icon = _META_ICONS.get(kind, _META_ICONS["error"])
+
+    rows = ""
+    if fb_name:
+        rows += f'<div class="id-row"><span class="id-label">Akun Facebook</span><span class="id-value">{_h.escape(fb_name)}</span></div>'
+    if page_name:
+        rows += f'<div class="id-row"><span class="id-label">Halaman</span><span class="id-value">{_h.escape(page_name)}</span></div>'
+    if ig_username:
+        rows += f'<div class="id-row"><span class="id-label">Instagram</span><span class="id-value">@{_h.escape(ig_username)}</span></div>'
+    identity = f'<div class="identity">{rows}</div>' if rows else ""
+
+    if kind == "success":
+        actions = '<a class="btn btn-primary" href="/app#accounts">Kembali ke Dashboard</a>'
+    else:
+        actions = ('<a class="btn btn-primary" href="/auth/meta/connect">Coba Lagi</a>'
+                   '<a class="btn btn-secondary" href="/app#accounts">Kembali ke Dashboard</a>')
+
+    page = """<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ - PushDM</title>
+<link rel="icon" type="image/svg+xml" href="/static/brand/pushdm-icon-final.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --canvas:#FAFAFA; --surface:#FFFFFF; --subtle:#F8FAFC; --border:#E4E4E7; --border-hover:#D4D4D8; --main:#09090B; --muted:#71717A; --primary:#0F172A; --primary-hover:#1E293B; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--canvas); color:var(--main); font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; position:relative; }
+body::before { content:''; position:fixed; inset:0; background-image:linear-gradient(to right,#E4E4E7 1px,transparent 1px),linear-gradient(to bottom,#E4E4E7 1px,transparent 1px); background-size:48px 48px; opacity:.35; pointer-events:none; }
+.card { position:relative; width:100%; max-width:440px; background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 25px 60px -15px rgba(0,0,0,.1); padding:36px 36px 28px; text-align:center; }
+.brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:28px; }
+.brand img { width:28px; height:28px; }
+.brand span { font-size:1.125rem; font-weight:700; letter-spacing:-.02em; }
+.icon-badge { width:64px; height:64px; margin:0 auto 18px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:__ICON_BG__; border:1px solid __ICON_BORDER__; }
+.pill { display:inline-block; font-size:.6875rem; font-weight:700; letter-spacing:.08em; padding:4px 10px; border-radius:4px; background:__BADGE_BG__; border:1px solid __BADGE_BORDER__; color:__BADGE_COLOR__; margin-bottom:14px; }
+h1 { font-size:1.375rem; font-weight:700; letter-spacing:-.02em; line-height:1.3; margin-bottom:10px; }
+.msg { font-size:.9375rem; line-height:1.65; color:var(--muted); }
+.identity { margin-top:20px; background:var(--subtle); border:1px solid var(--border); border-radius:12px; padding:6px 16px; text-align:left; }
+.id-row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:10px 0; border-bottom:1px solid var(--border); }
+.id-row:last-child { border-bottom:none; }
+.id-label { font-size:.8125rem; font-weight:500; color:var(--muted); white-space:nowrap; }
+.id-value { font-size:.875rem; font-weight:600; color:var(--main); text-align:right; word-break:break-word; }
+.actions { margin-top:26px; display:flex; gap:10px; justify-content:center; }
+.btn { display:inline-block; text-decoration:none; font-size:.875rem; font-weight:600; padding:11px 20px; border-radius:8px; transition:background .15s ease,border-color .15s ease; }
+.btn-primary { background:var(--primary); color:#fff; }
+.btn-primary:hover { background:var(--primary-hover); }
+.btn-secondary { background:var(--surface); color:var(--main); border:1px solid var(--border); }
+.btn-secondary:hover { border-color:var(--border-hover); }
+.foot { margin-top:24px; font-size:.75rem; color:#A1A1AA; }
+@media (max-width:480px) { .card { padding:28px 22px 24px; } .actions { flex-direction:column; } .btn { width:100%; text-align:center; } }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><img src="/static/brand/pushdm-icon-final.svg" alt="PushDM" width="28" height="28"><span>PushDM</span></div>
+  <div class="icon-badge">__ICON__</div>
+  <div><span class="pill">__BADGE_TEXT__</span></div>
+  <h1>__TITLE__</h1>
+  <p class="msg">__MESSAGE__</p>
+  __IDENTITY__
+  <div class="actions">__ACTIONS__</div>
+  <p class="foot">&copy; 2026 Aarsy Digital Media</p>
+</main>
+</body>
+</html>"""
+    page = (page.replace("__TITLE__", _h.escape(title))
+                .replace("__MESSAGE__", _h.escape(message))
+                .replace("__ICON__", icon)
+                .replace("__ICON_BG__", icon_bg)
+                .replace("__ICON_BORDER__", icon_border)
+                .replace("__BADGE_TEXT__", badge_text)
+                .replace("__BADGE_BG__", badge_bg)
+                .replace("__BADGE_BORDER__", badge_border)
+                .replace("__BADGE_COLOR__", badge_color)
+                .replace("__IDENTITY__", identity)
+                .replace("__ACTIONS__", actions))
+    return HTMLResponse(content=page, status_code=status_code)
 
 
 @app.get("/auth/meta/connect")
@@ -520,42 +620,31 @@ def meta_oauth_callback(
     error_description: Optional[str] = Query(None)
 ):
     if error:
-        html_content = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Meta Authorization Failed</title>
-            <style>
-                body {{ background: #09090b; color: #f43f5e; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }}
-                .box {{ background: #18181b; border: 1px solid #27272a; border-radius: 12px; padding: 32px; max-width: 480px; text-align: center; }}
-                h2 {{ margin-top: 0; }}
-                p {{ color: #a1a1aa; font-size: 14px; line-height: 1.5; }}
-                a {{ display: inline-block; margin-top: 20px; background: #27272a; color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 6px; font-size: 13px; }}
-            </style>
-        </head>
-        <body>
-            <div class="box">
-                <h2>Authorization Cancelled or Failed</h2>
-                <p>{error_description or error}</p>
-                <a href="/login">Back to PushDM</a>
-            </div>
-        </body>
-        </html>
-        """
-        return HTMLResponse(content=html_content, status_code=400)
-        
+        # Facebook mengirim parameter error (mis. access_denied saat pengguna
+        # membatalkan di dialog Facebook). Tampilkan halaman batal yang ramah
+        # dengan status 200; teks error mentah dari Facebook hanya dicatat di
+        # log server, tidak ditampilkan ke pengguna.
+        print(f"Meta callback dibatalkan/error dari Facebook: {error} / {error_description or ''}")
+        return _meta_result_page(
+            "cancel",
+            "Koneksi Dibatalkan",
+            "Kamu membatalkan proses koneksi di Facebook, jadi akunmu belum terhubung. Tidak ada perubahan apa pun pada akun Facebook atau Instagram kamu.",
+            200,
+        )
+
     # --- Alur asli: verifikasi state, lalu tukar code -> token ---
     expected_state = request.cookies.get(META_STATE_COOKIE, "")
     if not state or not expected_state or not secrets.compare_digest(state, expected_state):
-        return _meta_page("State Tidak Cocok", "Parameter state tidak cocok dengan sesi koneksi. Demi keamanan, koneksi dibatalkan. Mulai lagi dari dashboard.", False)
+        return _meta_result_page("error", "Sesi Koneksi Tidak Cocok", "Sesi koneksi tidak cocok atau sudah kedaluwarsa. Demi keamanan, proses dihentikan sebelum akun terhubung. Silakan mulai lagi dari dashboard.", 400)
     if not code:
-        return _meta_page("Kode Tidak Diterima", "Facebook tidak mengirim kode otorisasi. Coba hubungkan lagi dari dashboard.", False)
+        return _meta_result_page("error", "Kode Otorisasi Tidak Diterima", "Facebook tidak mengirimkan kode otorisasi, jadi akunmu belum terhubung. Silakan coba hubungkan lagi.", 400)
     app_secret = _meta_app_secret()
     if not app_secret:
-        return _meta_page(
-            "Kode Diterima — Menunggu App Secret",
-            "Kode otorisasi dari Facebook sudah diterima dan state terverifikasi. Namun App Secret PushDm Studio belum terpasang di server staging ini, jadi pertukaran token BELUM dijalankan dan akun belum terhubung. Pasang App Secret untuk menyelesaikan koneksi.",
-            True,
+        return _meta_result_page(
+            "error",
+            "Koneksi Belum Selesai",
+            "Kode otorisasi dari Facebook sudah diterima, tetapi koneksi belum bisa diselesaikan karena konfigurasi di server PushDM belum lengkap. Akunmu belum terhubung. Silakan coba lagi nanti.",
+            200,
         )
     import urllib.request as _ur
     import urllib.parse as _up
@@ -576,7 +665,8 @@ def meta_oauth_callback(
         with _ur.urlopen(me_req, timeout=20) as r:
             me = json.loads(r.read().decode())
     except Exception as e:
-        return _meta_page("Pertukaran Token Gagal", f"Meta menolak pertukaran kode: {e}", False)
+        print(f"Meta token exchange error: {e}")
+        return _meta_result_page("error", "Pertukaran Kode Gagal", "Facebook menolak kode otorisasi, atau kode sudah kedaluwarsa. Akunmu belum terhubung. Silakan coba hubungkan lagi dari awal.", 400)
     # Resolusi Halaman Facebook + akun Instagram tertaut (best-effort)
     ig_info = {}
     try:
@@ -603,8 +693,15 @@ def meta_oauth_callback(
             fh.write(json.dumps({"fb_user_id": me.get("id", ""), "name": me.get("name", ""), "connected_at": __import__("datetime").datetime.utcnow().isoformat() + "Z", **ig_info}) + "\n")
     except Exception as e:
         print(f"Meta connect store error: {e}")
-    ig_note = f" Instagram terhubung: @{ig_info.get('ig_username')}." if ig_info.get("ig_username") else ""
-    return _meta_page("Instagram Terhubung", f"Akun Facebook {me.get('name', '')} berhasil terhubung ke PushDM (staging).{ig_note} Token tersimpan aman di server.", True)
+    return _meta_result_page(
+        "success",
+        "Instagram Terhubung",
+        "Akunmu berhasil terhubung ke PushDM (staging). Token akses tersimpan aman di server PushDM. Kamu bisa mulai mengatur otomasi DM dari dashboard.",
+        200,
+        fb_name=me.get("name", ""),
+        ig_username=ig_info.get("ig_username", ""),
+        page_name=ig_info.get("page_name", ""),
+    )
 
 # Shared Balance API
 @app.get("/api/v1/tenant/{tenant_id}/balance")
