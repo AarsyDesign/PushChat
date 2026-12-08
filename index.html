@@ -1298,6 +1298,9 @@
             border-radius: 10px;
             width: 90%;
             max-width: 480px;
+            max-height: calc(100vh - 48px);
+            max-height: calc(100dvh - 48px);
+            overflow-y: auto;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
             padding: 24px;
             transform: scale(0.96);
@@ -4264,247 +4267,247 @@
         });
 
         // Billing & Dynamic QRIS Modal System
-        let currentWalletBalance = 250000;
+        let currentWalletBalance = 0;
 
-        function generateQRISMatrixSVG(invoiceId, amount) {
-            // High-fidelity standard QRIS SVG generator pattern
-            return `
-                <svg class="qris-code-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect width="100" height="100" fill="#FFFFFF"/>
-                    <!-- Corner Positioning Markers -->
-                    <rect x="8" y="8" width="24" height="24" fill="#000000"/>
-                    <rect x="12" y="12" width="16" height="16" fill="#FFFFFF"/>
-                    <rect x="16" y="16" width="8" height="8" fill="#000000"/>
+        // --- Billing asli (Fase 2): dompet + QRIS Doit + langganan -----------
+        let billingGatewayMode = 'unconfigured';
+        let paymentPollTimer = null;
 
-                    <rect x="68" y="8" width="24" height="24" fill="#000000"/>
-                    <rect x="72" y="12" width="16" height="16" fill="#FFFFFF"/>
-                    <rect x="76" y="16" width="8" height="8" fill="#000000"/>
-
-                    <rect x="8" y="68" width="24" height="24" fill="#000000"/>
-                    <rect x="12" y="72" width="16" height="16" fill="#FFFFFF"/>
-                    <rect x="16" y="76" width="8" height="8" fill="#000000"/>
-
-                    <!-- Data Grid Modules -->
-                    <rect x="36" y="10" width="4" height="4" fill="#000000"/>
-                    <rect x="44" y="10" width="8" height="4" fill="#000000"/>
-                    <rect x="56" y="10" width="4" height="4" fill="#000000"/>
-                    <rect x="36" y="18" width="8" height="4" fill="#000000"/>
-                    <rect x="48" y="18" width="4" height="4" fill="#000000"/>
-                    <rect x="56" y="18" width="8" height="4" fill="#000000"/>
-                    <rect x="36" y="26" width="4" height="4" fill="#000000"/>
-                    <rect x="44" y="26" width="4" height="4" fill="#000000"/>
-                    <rect x="52" y="26" width="8" height="4" fill="#000000"/>
-
-                    <rect x="10" y="36" width="4" height="8" fill="#000000"/>
-                    <rect x="18" y="36" width="8" height="4" fill="#000000"/>
-                    <rect x="30" y="36" width="4" height="4" fill="#000000"/>
-                    <rect x="38" y="36" width="24" height="4" fill="#000000"/>
-                    <rect x="66" y="36" width="8" height="4" fill="#000000"/>
-                    <rect x="78" y="36" width="12" height="4" fill="#000000"/>
-
-                    <rect x="10" y="48" width="8" height="4" fill="#000000"/>
-                    <rect x="22" y="48" width="4" height="8" fill="#000000"/>
-                    <rect x="34" y="44" width="8" height="8" fill="#000000"/>
-                    <rect x="46" y="48" width="8" height="4" fill="#000000"/>
-                    <rect x="58" y="44" width="12" height="4" fill="#000000"/>
-                    <rect x="74" y="48" width="4" height="8" fill="#000000"/>
-                    <rect x="82" y="44" width="8" height="4" fill="#000000"/>
-
-                    <rect x="10" y="58" width="4" height="4" fill="#000000"/>
-                    <rect x="18" y="58" width="8" height="4" fill="#000000"/>
-                    <rect x="30" y="58" width="8" height="4" fill="#000000"/>
-                    <rect x="42" y="56" width="4" height="8" fill="#000000"/>
-                    <rect x="50" y="58" width="8" height="4" fill="#000000"/>
-                    <rect x="62" y="58" width="8" height="4" fill="#000000"/>
-                    <rect x="74" y="58" width="16" height="4" fill="#000000"/>
-
-                    <rect x="36" y="68" width="4" height="4" fill="#000000"/>
-                    <rect x="44" y="68" width="8" height="4" fill="#000000"/>
-                    <rect x="56" y="68" width="4" height="4" fill="#000000"/>
-                    <rect x="64" y="68" width="8" height="4" fill="#000000"/>
-                    <rect x="76" y="68" width="4" height="8" fill="#000000"/>
-                    <rect x="84" y="68" width="6" height="4" fill="#000000"/>
-
-                    <rect x="36" y="78" width="8" height="4" fill="#000000"/>
-                    <rect x="48" y="78" width="4" height="8" fill="#000000"/>
-                    <rect x="56" y="78" width="8" height="4" fill="#000000"/>
-                    <rect x="68" y="78" width="4" height="4" fill="#000000"/>
-                    <rect x="84" y="78" width="6" height="8" fill="#000000"/>
-
-                    <rect x="36" y="86" width="4" height="4" fill="#000000"/>
-                    <rect x="44" y="86" width="12" height="4" fill="#000000"/>
-                    <rect x="60" y="86" width="8" height="4" fill="#000000"/>
-                    <rect x="72" y="86" width="8" height="4" fill="#000000"/>
-                </svg>
-            `;
+        function formatRupiah(n) {
+            return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
         }
 
-        function openSubscriptionQRISModal(planName, priceInt) {
-            const invId = 'INV-PC-' + Date.now().toString().slice(-6);
-            const formattedPrice = 'Rp ' + priceInt.toLocaleString('id-ID');
-            const canDeductWallet = currentWalletBalance >= priceInt;
-            
+        async function refreshBillingState() {
+            try {
+                const resp = await fetch('/api/v1/billing/state');
+                if (!resp.ok) return;
+                const data = await resp.json();
+                currentWalletBalance = data.wallet_balance || 0;
+                billingGatewayMode = data.gateway_mode || 'unconfigured';
+                const balEl = document.getElementById('wallet-balance-val');
+                if (balEl) balEl.textContent = formatRupiah(currentWalletBalance);
+            } catch (e) { /* billing belum bisa dimuat */ }
+        }
+
+        function stopPaymentPolling() {
+            if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
+        }
+
+        function renderQRCode(targetEl, text) {
+            targetEl.innerHTML = '';
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(text);
+                qr.make();
+                targetEl.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 8, scalable: true });
+                const svg = targetEl.querySelector('svg');
+                if (svg) { svg.style.width = '200px'; svg.style.height = '200px'; }
+            } catch (e) {
+                targetEl.innerHTML = '<div style="color:#B91C1C; font-size:0.8125rem;">Kode QRIS gagal digambar. Gunakan tombol halaman bayar di bawah.</div>';
+            }
+        }
+
+        function pollPaymentStatus(paymentId, successMessage) {
+            stopPaymentPolling();
+            let tries = 0;
+            paymentPollTimer = setInterval(async () => {
+                tries += 1;
+                const backdrop = document.getElementById('custom-modal-backdrop');
+                if (tries > 100 || !backdrop || !backdrop.classList.contains('open')) { stopPaymentPolling(); return; }
+                try {
+                    const resp = await fetch('/api/v1/billing/payments/' + paymentId);
+                    if (!resp.ok) return;
+                    const data = await resp.json();
+                    if (data.payment && data.payment.status === 'paid') {
+                        stopPaymentPolling();
+                        await refreshBillingState();
+                        closeModal();
+                        showToast(successMessage);
+                    }
+                } catch (e) { /* coba lagi pada putaran berikutnya */ }
+            }, 3000);
+        }
+
+        function showGatewayQRISModal(opts) {
+            const modeLabel = opts.gatewayMode === 'live' ? 'Live Production Gateway (BI QRIS)' : 'Sandbox Gateway (Mode Uji Coba)';
             openModal(`
                 <div class="modal-top-row">
                     <div class="modal-icon-badge">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                            <line x1="1" y1="10" x2="23" y2="10"></line>
-                        </svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                    </div>
+                    <button class="modal-close-btn" onclick="closeModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <h3 class="modal-title">${opts.title}</h3>
+                <p class="modal-body-text">${opts.bodyText}</p>
+                <div style="text-align:center;">
+                    <div class="qris-canvas-box">
+                        <div style="font-size:0.75rem; font-weight:700; color:#09090B; letter-spacing:0.05em; margin-bottom:6px;">QRIS STANDAR PEMBAYARAN NASIONAL</div>
+                        <div id="qris-render-target"></div>
+                        <div class="qris-meta-strip"><span>NMID: ID1024391048291</span><span>AARSYSYACH TECH</span></div>
+                    </div>
+                </div>
+                <div class="modal-meta-box">
+                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Invoice Reference</span><span style="font-family:monospace; color:var(--text-main); font-weight:600;">${opts.paymentId}</span></div>
+                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Payable Amount</span><span style="color:var(--text-main); font-weight:700; font-size:1rem;">${formatRupiah(opts.totalAmount)}</span></div>
+                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Mode</span><span style="color:var(--text-main); font-weight:600;">${modeLabel}</span></div>
+                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Status</span><span style="color:var(--text-main);">Menunggu pembayaran - halaman ini memeriksa otomatis.</span></div>
+                </div>
+                <div class="modal-actions-row">
+                    <button class="btn btn-secondary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Tutup</button>
+                    ${opts.hostedUrl ? `<a class="btn btn-primary" href="${opts.hostedUrl}" target="_blank" rel="noopener" style="padding:8px 16px; font-size:0.8125rem; text-decoration:none;">Buka Halaman Bayar</a>` : ''}
+                </div>
+            `);
+            const target = document.getElementById('qris-render-target');
+            if (target && opts.qrContent) renderQRCode(target, opts.qrContent);
+            pollPaymentStatus(opts.paymentId, opts.successMessage);
+        }
+
+        function showGatewayUnconfiguredModal(title) {
+            openModal(`
+                <div class="modal-top-row">
+                    <div class="modal-icon-badge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
+                    <button class="modal-close-btn" onclick="closeModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+                <h3 class="modal-title">${title}</h3>
+                <p class="modal-body-text">Pembayaran QRIS belum terhubung: kunci API gateway pembayaran belum dipasang di server. Tidak ada kode QR yang dibuat dan tidak ada tagihan yang diterbitkan. Untuk pengujian saat ini, gunakan pembayaran dari saldo dompet workspace.</p>
+                <div class="modal-actions-row">
+                    <button class="btn btn-primary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Mengerti</button>
+                </div>
+            `);
+        }
+
+        async function openSubscriptionQRISModal(planName, priceInt) {
+            await refreshBillingState();
+            const canDeductWallet = currentWalletBalance >= priceInt;
+            openModal(`
+                <div class="modal-top-row">
+                    <div class="modal-icon-badge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
                     </div>
                     <button class="modal-close-btn" onclick="closeModal()">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
                 <h3 class="modal-title">Upgrade to ${planName}</h3>
-                <p class="modal-body-text">Scan the dynamic QRIS code or pay directly from your workspace prepaid wallet. Subscription activates instantly upon settlement.</p>
-                
-                <!-- Workspace Wallet Quick Pay Option -->
+                <p class="modal-body-text">Pay ${formatRupiah(priceInt)} from your workspace wallet, or create a real QRIS charge. Your subscription activates automatically once the payment settles.</p>
                 <div style="background:var(--bg-surface-subtle); border:1px solid var(--border-color); border-radius:6px; padding:12px 14px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; gap:12px;">
                     <div>
                         <div style="font-size:0.8125rem; font-weight:600; color:var(--text-main);">Workspace Prepaid Wallet</div>
-                        <div style="font-size:0.75rem; color:var(--text-muted);">Available: <strong style="color:var(--text-main);">Rp ${currentWalletBalance.toLocaleString('id-ID')}</strong></div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">Available: <strong style="color:var(--text-main);">${formatRupiah(currentWalletBalance)}</strong></div>
                     </div>
-                    <button class="btn ${canDeductWallet ? 'btn-primary' : 'btn-secondary'}" 
-                            style="font-size:0.75rem; padding:6px 12px; white-space:nowrap;"
-                            onclick="payWithWorkspaceWallet('${planName}', ${priceInt})"
-                            ${canDeductWallet ? '' : 'disabled'}>
-                        Pay with Balance
-                    </button>
+                    <button class="btn ${canDeductWallet ? 'btn-primary' : 'btn-secondary'}" style="font-size:0.75rem; padding:6px 12px; white-space:nowrap;" onclick="payWithWorkspaceWallet('${planName}', ${priceInt})" ${canDeductWallet ? '' : 'disabled'}>Pay with Balance</button>
                 </div>
-
                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
                     <div style="height:1px; flex:1; background:var(--border-color);"></div>
                     <span style="font-size:0.6875rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em;">Or Scan Dynamic QRIS</span>
                     <div style="height:1px; flex:1; background:var(--border-color);"></div>
                 </div>
-
-                <div style="text-align:center;">
-                    <div class="qris-canvas-box">
-                        <div style="font-size:0.75rem; font-weight:700; color:#09090B; letter-spacing:0.05em; margin-bottom:6px;">QRIS STANDAR PEMBAYARAN NASIONAL</div>
-                        ${generateQRISMatrixSVG(invId, priceInt)}
-                        <div class="qris-meta-strip">
-                            <span>NMID: ID1024391048291</span>
-                            <span>AARSYSYACH TECH</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-meta-box">
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Invoice Reference</span>
-                        <span style="font-family:monospace; color:var(--text-main); font-weight:600;">${invId}</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Payable Amount</span>
-                        <span style="color:var(--text-main); font-weight:700; font-size:1rem;">${formattedPrice}</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Duration</span>
-                        <span style="color:var(--text-main);">30 Days Uncapped Access</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Mode</span>
-                        <span style="color:var(--text-main); font-weight:600;">Live Production Gateway (BI QRIS)</span>
-                    </div>
-                </div>
-
-                <div class="modal-actions-row">
-                    <button class="btn btn-secondary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Cancel</button>
-                    <button class="btn btn-primary" onclick="simulateSandboxPayment('${invId}', '${planName}', ${priceInt})" style="padding:8px 16px; font-size:0.8125rem;">
-                        Simulate QRIS Paid Webhook
-                    </button>
-                </div>
+                <button class="btn btn-primary" id="qris-create-btn" style="width:100%; padding:10px; font-size:0.875rem;" onclick="createSubscriptionQRIS('${planName}', ${priceInt})">Create QRIS Code</button>
+                <p class="modal-body-text" style="margin-top:10px; font-size:0.75rem;">The QRIS code is issued by the payment gateway when you tap the button. In sandbox mode no real money moves; settle it from the gateway portal to test activation.</p>
             `);
         }
 
-        function payWithWorkspaceWallet(planName, priceInt) {
-            if (currentWalletBalance < priceInt) {
-                showToast('Insufficient wallet balance. Please top up first.');
-                return;
+        async function createSubscriptionQRIS(planName, priceInt) {
+            const btn = document.getElementById('qris-create-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
+            try {
+                const resp = await fetch('/api/v1/billing/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: planName, method: 'qris' }) });
+                if (resp.status === 503) { showGatewayUnconfiguredModal('Upgrade to ' + planName); return; }
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                showGatewayQRISModal({
+                    title: 'Upgrade to ' + planName,
+                    bodyText: 'Scan the QRIS code with any banking or e-wallet app. Subscription activates instantly upon settlement.',
+                    paymentId: data.payment_id,
+                    qrContent: data.qr_content,
+                    hostedUrl: data.hosted_url,
+                    totalAmount: data.total_amount,
+                    gatewayMode: data.gateway_mode,
+                    successMessage: 'Payment settled. ' + planName + ' is now active for 30 days.'
+                });
+            } catch (e) {
+                showToast('Failed to create QRIS charge. Please try again.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Create QRIS Code'; }
             }
-            currentWalletBalance -= priceInt;
-            const balEl = document.getElementById('wallet-balance-val');
-            if (balEl) balEl.textContent = 'Rp ' + currentWalletBalance.toLocaleString('id-ID');
-            
-            closeModal();
-            showToast(`Success! ${planName} activated using Workspace Wallet balance. Remaining: Rp ${currentWalletBalance.toLocaleString('id-ID')}`);
+        }
+
+        async function payWithWorkspaceWallet(planName, priceInt) {
+            try {
+                const resp = await fetch('/api/v1/billing/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: planName, method: 'wallet' }) });
+                if (resp.status === 400) { showToast('Insufficient wallet balance. Please top up first.'); return; }
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                currentWalletBalance = data.wallet_balance;
+                const balEl = document.getElementById('wallet-balance-val');
+                if (balEl) balEl.textContent = formatRupiah(currentWalletBalance);
+                closeModal();
+                showToast('Success! ' + planName + ' activated using Workspace Wallet balance. Remaining: ' + formatRupiah(currentWalletBalance));
+            } catch (e) {
+                showToast('Wallet payment failed. Please try again.');
+            }
+        }
+
+        let selectedTopupAmount = 50000;
+        function selectTopupAmount(amount, el) {
+            selectedTopupAmount = amount;
+            document.querySelectorAll('.topup-chip').forEach(c => { c.classList.remove('btn-primary'); c.classList.add('btn-secondary'); });
+            if (el) { el.classList.remove('btn-secondary'); el.classList.add('btn-primary'); }
         }
 
         function openTopupModal(mode = 'sandbox') {
-            const isSandbox = mode === 'sandbox';
-            const invId = (isSandbox ? 'SBX-' : 'INV-') + Date.now().toString().slice(-6);
-            const amount = 50000;
-            
+            refreshBillingState();
+            const chips = [25000, 50000, 100000, 250000].map(a =>
+                `<button class="btn ${a === 50000 ? 'btn-primary' : 'btn-secondary'} topup-chip" style="padding:8px 10px; font-size:0.8125rem;" onclick="selectTopupAmount(${a}, this)">${formatRupiah(a)}</button>`
+            ).join('');
             openModal(`
                 <div class="modal-top-row">
                     <div class="modal-icon-badge">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="12"></line>
-                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                     </div>
                     <button class="modal-close-btn" onclick="closeModal()">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
                     </button>
                 </div>
-                <h3 class="modal-title">${isSandbox ? 'Sandbox QRIS Simulator' : 'Prepaid Top-Up QRIS'}</h3>
-                <p class="modal-body-text">${isSandbox ? 'Test the dynamic QRIS settlement webhook in isolated sandbox mode without debiting real bank accounts.' : 'Top up your prepaid balance for subscriptions, extra account slots, and high-volume dispatch.'}</p>
-                
-                <div style="text-align:center;">
-                    <div class="qris-canvas-box">
-                        <div style="font-size:0.75rem; font-weight:700; color:#09090B; letter-spacing:0.05em; margin-bottom:6px;">${isSandbox ? 'SANDBOX QRIS TEST VENDOR' : 'QRIS NASIONAL STANDAR'}</div>
-                        ${generateQRISMatrixSVG(invId, amount)}
-                        <div class="qris-meta-strip">
-                            <span>REF: ${invId}</span>
-                            <span>${isSandbox ? 'SIMULATOR MODE' : 'PROD SETTLEMENT'}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-meta-box">
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Invoice Reference</span>
-                        <span style="font-family:monospace; color:var(--text-main); font-weight:600;">${invId}</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Top-Up Amount</span>
-                        <span style="color:var(--text-main); font-weight:700;">Rp 50.000</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Destination Wallet</span>
-                        <span style="color:var(--text-main);">Workspace Prepaid Pool</span>
-                    </div>
-                    <div class="modal-meta-row">
-                        <span style="color:var(--text-muted);">Environment</span>
-                        <span style="color:var(--text-main); font-weight:600;">${isSandbox ? 'Sandbox Mock (Zero Cost)' : 'Production'}</span>
-                    </div>
-                </div>
-
-                <div class="modal-actions-row">
-                    <button class="btn btn-secondary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Cancel</button>
-                    <button class="btn btn-primary" onclick="simulateSandboxPayment('${invId}', 'Prepaid Balance', 50000)" style="padding:8px 16px; font-size:0.8125rem;">
-                        Trigger Paid Webhook (HTTP 200)
-                    </button>
-                </div>
+                <h3 class="modal-title">Top-Up Workspace Wallet</h3>
+                <p class="modal-body-text">Choose an amount, then pay with a real QRIS charge from the payment gateway. Your wallet is credited automatically once the payment settles.</p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">${chips}</div>
+                <button class="btn btn-primary" id="topup-create-btn" style="width:100%; padding:10px; font-size:0.875rem;" onclick="createTopupQRIS()">Create QRIS Code</button>
+                <p class="modal-body-text" style="margin-top:10px; font-size:0.75rem;">Sandbox mode: no real money moves. Settle the charge from the gateway portal to watch the balance arrive.</p>
             `);
         }
 
-        function simulateSandboxPayment(invId, desc, amount) {
-            closeModal();
-            showToast(`Payment Confirmed: ${invId} marked as SETTLED. Upgraded to ${desc}!`);
-            
-            // Increment UI wallet balance if top-up
-            if (desc.includes('Balance')) {
-                const walletEl = document.getElementById('wallet-balance-val');
-                if (walletEl) {
-                    walletEl.innerText = 'Rp 300.000';
-                }
+        async function createTopupQRIS() {
+            const btn = document.getElementById('topup-create-btn');
+            if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
+            try {
+                const resp = await fetch('/api/v1/billing/topup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: selectedTopupAmount }) });
+                if (resp.status === 503) { showGatewayUnconfiguredModal('Top-Up Workspace Wallet'); return; }
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const data = await resp.json();
+                showGatewayQRISModal({
+                    title: 'Top-Up ' + formatRupiah(selectedTopupAmount),
+                    bodyText: 'Scan the QRIS code with any banking or e-wallet app. Your wallet balance is credited automatically upon settlement.',
+                    paymentId: data.payment_id,
+                    qrContent: data.qr_content,
+                    hostedUrl: data.hosted_url,
+                    totalAmount: data.total_amount,
+                    gatewayMode: data.gateway_mode,
+                    successMessage: 'Top-up settled. Wallet balance updated.'
+                });
+            } catch (e) {
+                showToast('Failed to create QRIS charge. Please try again.');
+                if (btn) { btn.disabled = false; btn.textContent = 'Create QRIS Code'; }
             }
         }
 
-        // Connected Accounts Specific Custom Modals
+        document.addEventListener('DOMContentLoaded', refreshBillingState);
+
         function openWebhookDiagnosticModal() {
             openModal(`
                 <div class="modal-top-row">
@@ -4904,5 +4907,6 @@
             } catch (e) { /* abaikan */ }
         })();
     </script>
+    <script src="/static/qrcode.js"></script>
 </body>
 </html>

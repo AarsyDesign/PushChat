@@ -498,3 +498,208 @@ def authenticate_password_user(email: str, password: str):
         return dict(row)
     finally:
         conn.close()
+
+
+# --- Billing mandiri PushDM (Fase 2) -----------------------------------------
+# Kunci kepemilikan billing adalah uid pengguna (dari sesi login). Pada bentuk
+# produk saat ini satu pengguna = satu workspace, jadi dompet dan langganan
+# menempel ke uid itu. Operasi dompet + aktivasi berjalan dalam satu transaksi.
+
+BILLING_PLANS = {
+    "Micron": 0,
+    "Nano": 19000,
+    "Mega": 49000,
+    "Gigantic": 149000,
+}
+BILLING_PERIOD_DAYS = 30
+
+
+def _ensure_billing_tables(conn) -> None:
+    conn.execute("CREATE TABLE IF NOT EXISTS tenant_wallets (owner_id TEXT PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0, updated_at TEXT DEFAULT '')")
+    conn.execute("CREATE TABLE IF NOT EXISTS wallet_ledger (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, balance_after INTEGER NOT NULL, ref TEXT DEFAULT '', created_at TEXT DEFAULT '')")
+    conn.execute("CREATE TABLE IF NOT EXISTS billing_payments (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, purpose TEXT NOT NULL, plan TEXT DEFAULT '', amount INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', gateway_ref TEXT DEFAULT '', qr_content TEXT DEFAULT '', hosted_url TEXT DEFAULT '', total_amount INTEGER DEFAULT 0, created_at TEXT DEFAULT '', paid_at TEXT DEFAULT '')")
+    conn.execute("CREATE TABLE IF NOT EXISTS tenant_subscriptions (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, plan TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', started_at TEXT DEFAULT '', expires_at TEXT DEFAULT '', payment_id TEXT DEFAULT '', created_at TEXT DEFAULT '')")
+
+
+def _billing_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _wallet_apply(conn, owner_id, delta, kind, ref):
+    row = conn.execute("SELECT balance FROM tenant_wallets WHERE owner_id = ?", (owner_id,)).fetchone()
+    bal = row[0] if row else 0
+    new_bal = bal + delta
+    if new_bal < 0:
+        raise ValueError("insufficient_balance")
+    now = _billing_now()
+    if row:
+        conn.execute("UPDATE tenant_wallets SET balance = ?, updated_at = ? WHERE owner_id = ?", (new_bal, now, owner_id))
+    else:
+        conn.execute("INSERT INTO tenant_wallets (owner_id, balance, updated_at) VALUES (?, ?, ?)", (owner_id, new_bal, now))
+    conn.execute(
+        "INSERT INTO wallet_ledger (id, owner_id, kind, amount, balance_after, ref, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        ("led_" + uuid.uuid4().hex[:16], owner_id, kind, delta, new_bal, ref or "", now),
+    )
+    return new_bal
+
+
+def get_wallet_balance(owner_id: str) -> int:
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        row = conn.execute("SELECT balance FROM tenant_wallets WHERE owner_id = ?", (owner_id,)).fetchone()
+        return int(row[0]) if row else 0
+    finally:
+        conn.close()
+
+
+def create_billing_payment(owner_id, purpose, plan, amount, method) -> dict:
+    pid = "inv_" + uuid.uuid4().hex[:16]
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        conn.execute(
+            "INSERT INTO billing_payments (id, owner_id, purpose, plan, amount, method, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
+            (pid, owner_id, purpose, plan or "", int(amount), method, _billing_now()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+    return get_billing_payment(pid)
+
+
+def get_billing_payment(payment_id: str):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_billing_tables(conn)
+        row = conn.execute("SELECT * FROM billing_payments WHERE id = ?", (payment_id,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def attach_gateway_payment(payment_id, gateway_ref, qr_content, hosted_url, total_amount):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        conn.execute(
+            "UPDATE billing_payments SET gateway_ref = ?, qr_content = ?, hosted_url = ?, total_amount = ? WHERE id = ?",
+            (gateway_ref or "", qr_content or "", hosted_url or "", int(total_amount or 0), payment_id),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def set_billing_payment_status(payment_id, status):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        conn.execute("UPDATE billing_payments SET status = ? WHERE id = ?", (status, payment_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def find_payment_for_webhook(reference: str = "", gateway_ref: str = ""):
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_billing_tables(conn)
+        row = None
+        if reference:
+            row = conn.execute("SELECT * FROM billing_payments WHERE id = ?", (reference,)).fetchone()
+        if row is None and gateway_ref:
+            row = conn.execute("SELECT * FROM billing_payments WHERE gateway_ref = ?", (gateway_ref,)).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def _activate_subscription(conn, owner_id, plan, payment_id):
+    from datetime import timedelta
+    fmt = "%Y-%m-%dT%H:%M:%SZ"
+    now_dt = datetime.now(timezone.utc)
+    row = conn.execute(
+        "SELECT expires_at FROM tenant_subscriptions WHERE owner_id = ? AND status = 'active' ORDER BY expires_at DESC LIMIT 1",
+        (owner_id,),
+    ).fetchone()
+    base = now_dt
+    if row and row[0]:
+        try:
+            cur = datetime.strptime(row[0], fmt).replace(tzinfo=timezone.utc)
+            if cur > base:
+                base = cur
+        except Exception:
+            pass
+    expires = base + timedelta(days=BILLING_PERIOD_DAYS)
+    conn.execute(
+        "INSERT INTO tenant_subscriptions (id, owner_id, plan, status, started_at, expires_at, payment_id, created_at) VALUES (?, ?, ?, 'active', ?, ?, ?, ?)",
+        ("sub_" + uuid.uuid4().hex[:16], owner_id, plan, now_dt.strftime(fmt), expires.strftime(fmt), payment_id or "", now_dt.strftime(fmt)),
+    )
+    return expires.strftime(fmt)
+
+
+def mark_payment_paid(payment_id: str) -> bool:
+    """Tandai pembayaran lunas dan terapkan efeknya SEKALI (idempoten).
+    topup -> kredit dompet; subscription -> aktifkan/perpanjang paket 30 hari.
+    True bila efek diterapkan, False bila pembayaran tidak ada / sudah lunas."""
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        row = conn.execute("SELECT owner_id, purpose, plan, amount, status FROM billing_payments WHERE id = ?", (payment_id,)).fetchone()
+        if row is None:
+            return False
+        owner_id, purpose, plan, amount, status = row
+        if status == "paid":
+            return False
+        conn.execute("UPDATE billing_payments SET status = 'paid', paid_at = ? WHERE id = ?", (_billing_now(), payment_id))
+        if purpose == "topup":
+            _wallet_apply(conn, owner_id, int(amount), "topup", payment_id)
+        elif purpose == "subscription":
+            _activate_subscription(conn, owner_id, plan, payment_id)
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def pay_subscription_with_wallet(owner_id: str, plan: str) -> dict:
+    price = BILLING_PLANS.get(plan)
+    if price is None or price <= 0:
+        raise ValueError("invalid_plan")
+    payment = create_billing_payment(owner_id, "subscription", plan, price, "wallet")
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    try:
+        _ensure_billing_tables(conn)
+        _wallet_apply(conn, owner_id, -price, "subscription_payment", payment["id"])
+        conn.execute("UPDATE billing_payments SET status = 'paid', paid_at = ? WHERE id = ?", (_billing_now(), payment["id"]))
+        expires = _activate_subscription(conn, owner_id, plan, payment["id"])
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        set_billing_payment_status(payment["id"], "failed")
+        raise
+    finally:
+        conn.close()
+    return {"payment_id": payment["id"], "plan": plan, "expires_at": expires, "wallet_balance": get_wallet_balance(owner_id)}
+
+
+def get_billing_state(owner_id: str) -> dict:
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_billing_tables(conn)
+        w = conn.execute("SELECT balance FROM tenant_wallets WHERE owner_id = ?", (owner_id,)).fetchone()
+        sub = conn.execute(
+            "SELECT plan, expires_at FROM tenant_subscriptions WHERE owner_id = ? AND status = 'active' AND expires_at > ? ORDER BY expires_at DESC LIMIT 1",
+            (owner_id, _billing_now()),
+        ).fetchone()
+        return {
+            "plan": sub["plan"] if sub else "Micron",
+            "plan_expires_at": sub["expires_at"] if sub else "",
+            "wallet_balance": int(w["balance"]) if w else 0,
+        }
+    finally:
+        conn.close()

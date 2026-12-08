@@ -24,7 +24,16 @@ from database import (
     list_rules,
     create_rule,
     toggle_rule,
-    delete_rule
+    delete_rule,
+    get_billing_state,
+    create_billing_payment,
+    attach_gateway_payment,
+    set_billing_payment_status,
+    get_billing_payment,
+    find_payment_for_webhook,
+    mark_payment_paid,
+    pay_subscription_with_wallet,
+    BILLING_PLANS
 )
 
 app = FastAPI(title="PushDM Engine", version="1.0.0")
@@ -389,7 +398,19 @@ async def receive_doit_webhook(request: Request):
         raw_payload=raw_body.decode("utf-8", "replace"),
         signature_valid=signature_valid,
     )
-    return {"status": "ok", **result}
+    billing_applied = False
+    if event.get("type") == "payment.paid":
+        try:
+            data = event.get("data") or {}
+            pay = find_payment_for_webhook(
+                reference=data.get("reference") or "",
+                gateway_ref=data.get("id") or "",
+            )
+            if pay:
+                billing_applied = mark_payment_paid(pay["id"])
+        except Exception as e:
+            print(f"Doit billing activation error: {e}")
+    return {"status": "ok", "billing_applied": billing_applied, **result}
 
 # Webhook Verification Meta
 @app.get("/api/v1/meta/webhook")
@@ -942,3 +963,98 @@ def tenant_dispatch_stats(tenant_id: str, request: Request):
         raise HTTPException(status_code=401, detail="Belum masuk.")
     stats = get_dispatch_stats(tenant_id)
     return {"status": "success", "tenant_id": tenant_id, **stats}
+
+
+# --- Billing mandiri (Fase 2): dompet, QRIS Doit, langganan -------------------
+class BillingTopupPayload(BaseModel):
+    amount: int
+
+
+class BillingSubscribePayload(BaseModel):
+    plan: str
+    method: str = "qris"
+
+
+def _billing_owner(request: Request) -> str:
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    return payload["uid"]
+
+
+@app.get("/api/v1/billing/state")
+def billing_state(request: Request):
+    owner = _billing_owner(request)
+    state = get_billing_state(owner)
+    state["gateway_mode"] = doit_client.gateway_mode()
+    state["plans"] = BILLING_PLANS
+    return {"status": "success", **state}
+
+
+@app.post("/api/v1/billing/topup")
+def billing_topup(payload: BillingTopupPayload, request: Request):
+    owner = _billing_owner(request)
+    amount = int(payload.amount)
+    if amount < 10000 or amount > 5000000:
+        raise HTTPException(status_code=400, detail="Nominal top-up di luar batas (Rp10.000 - Rp5.000.000).")
+    if doit_client.gateway_mode() == "unconfigured":
+        raise HTTPException(status_code=503, detail="gateway_unconfigured")
+    payment = create_billing_payment(owner, "topup", "", amount, "qris")
+    try:
+        gw = doit_client.create_qris_payment(amount, payment["id"], {"purpose": "topup", "app": "pushdm"})
+    except Exception as e:
+        set_billing_payment_status(payment["id"], "failed")
+        raise HTTPException(status_code=502, detail=f"gateway_error: {e}")
+    attach_gateway_payment(payment["id"], gw.get("id"), gw.get("qr_content"), gw.get("hosted_url"), gw.get("total_amount") or amount)
+    return {
+        "status": "success",
+        "payment_id": payment["id"],
+        "qr_content": gw.get("qr_content"),
+        "hosted_url": gw.get("hosted_url"),
+        "total_amount": gw.get("total_amount") or amount,
+        "gateway_mode": doit_client.gateway_mode(),
+    }
+
+
+@app.post("/api/v1/billing/subscribe")
+def billing_subscribe(payload: BillingSubscribePayload, request: Request):
+    owner = _billing_owner(request)
+    plan = payload.plan
+    if plan not in BILLING_PLANS or BILLING_PLANS[plan] <= 0:
+        raise HTTPException(status_code=400, detail="Paket tidak dikenal.")
+    price = BILLING_PLANS[plan]
+    if payload.method == "wallet":
+        try:
+            result = pay_subscription_with_wallet(owner, plan)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="insufficient_balance")
+        return {"status": "success", **result}
+    if doit_client.gateway_mode() == "unconfigured":
+        raise HTTPException(status_code=503, detail="gateway_unconfigured")
+    payment = create_billing_payment(owner, "subscription", plan, price, "qris")
+    try:
+        gw = doit_client.create_qris_payment(price, payment["id"], {"purpose": "subscription", "plan": plan, "app": "pushdm"})
+    except Exception as e:
+        set_billing_payment_status(payment["id"], "failed")
+        raise HTTPException(status_code=502, detail=f"gateway_error: {e}")
+    attach_gateway_payment(payment["id"], gw.get("id"), gw.get("qr_content"), gw.get("hosted_url"), gw.get("total_amount") or price)
+    return {
+        "status": "success",
+        "payment_id": payment["id"],
+        "qr_content": gw.get("qr_content"),
+        "hosted_url": gw.get("hosted_url"),
+        "total_amount": gw.get("total_amount") or price,
+        "gateway_mode": doit_client.gateway_mode(),
+    }
+
+
+@app.get("/api/v1/billing/payments/{payment_id}")
+def billing_payment_status(payment_id: str, request: Request):
+    owner = _billing_owner(request)
+    pay = get_billing_payment(payment_id)
+    if not pay or pay["owner_id"] != owner:
+        raise HTTPException(status_code=404, detail="Pembayaran tidak ditemukan.")
+    return {
+        "status": "success",
+        "payment": {k: pay[k] for k in ("id", "purpose", "plan", "amount", "method", "status", "created_at", "paid_at")},
+    }

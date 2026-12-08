@@ -1,8 +1,9 @@
 """
 Utilitas webhook Doit.id (gateway pembayaran PushDM — Fase 2 billing mandiri).
 
-Mode saat ini LOG-ONLY: webhook hanya dicatat ke database untuk observasi;
-belum ada logika aktivasi langganan/pembayaran yang bergantung padanya.
+Webhook dicatat ke database untuk observasi; aktivasi billing atas event
+payment.paid kini ditangani main.py lewat fungsi billing di database.py
+(mark_payment_paid, idempoten). Modul ini juga klien API pembayaran Doit.
 
 Secret webhook dibaca dari environment variable DOIT_WEBHOOK_SECRET
 (signing secret dari portal Doit, menu Developer). Bila terisi, signature
@@ -21,10 +22,22 @@ Referensi skema: https://doit.id/docs/ bagian "Menerima webhook" dan
 import hashlib
 import hmac
 import os
+import pathlib
+
+import requests
 
 
 def get_webhook_secret() -> str:
-    return os.getenv("DOIT_WEBHOOK_SECRET", "").strip()
+    v = os.getenv("DOIT_WEBHOOK_SECRET", "").strip()
+    if v:
+        return v
+    try:
+        p = pathlib.Path(__file__).with_name("doit_webhook_secret.txt")
+        if p.exists():
+            return p.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return ""
 
 
 def verify_webhook_signature(raw_body: bytes, signature_header: str, secret: str) -> bool:
@@ -49,3 +62,56 @@ def verify_webhook_signature(raw_body: bytes, signature_header: str, secret: str
         hashlib.sha256,
     ).hexdigest()
     return hmac.compare_digest(expected, v1)
+
+
+# --- Klien API pembayaran Doit ------------------------------------------------
+# Environment ditentukan prefix kunci: pb_test_ = sandbox, pb_live_ = live.
+# Base URL sama untuk keduanya (dokumentasi doit.id/docs).
+
+DOIT_API_BASE = "https://pay.doit.id/v1"
+
+
+def get_api_key() -> str:
+    v = os.getenv("DOIT_API_KEY", "").strip()
+    if v:
+        return v
+    try:
+        p = pathlib.Path(__file__).with_name("doit_api_key.txt")
+        if p.exists():
+            return p.read_text(encoding="utf-8").strip()
+    except Exception:
+        pass
+    return ""
+
+
+def gateway_mode() -> str:
+    key = get_api_key()
+    if key.startswith("pb_test_"):
+        return "sandbox"
+    if key.startswith("pb_live_"):
+        return "live"
+    return "unconfigured"
+
+
+def create_qris_payment(amount: int, reference: str, metadata: dict = None) -> dict:
+    key = get_api_key()
+    if not key:
+        raise RuntimeError("gateway_unconfigured")
+    resp = requests.post(
+        DOIT_API_BASE + "/payments",
+        json={
+            "amount": int(amount),
+            "rail": "qris",
+            "reference": reference,
+            "metadata": metadata or {},
+        },
+        headers={
+            "Authorization": "Bearer " + key,
+            "Idempotency-Key": reference,
+            "Content-Type": "application/json",
+        },
+        timeout=25,
+    )
+    if resp.status_code not in (200, 201):
+        raise RuntimeError(f"doit_create_failed:{resp.status_code}:{resp.text[:200]}")
+    return resp.json()
