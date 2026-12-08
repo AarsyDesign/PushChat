@@ -4349,7 +4349,7 @@
                     </div>
                 </div>
                 <div class="modal-meta-box">
-                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Invoice Reference</span><span style="font-family:monospace; color:var(--text-main); font-weight:600;">${opts.paymentId}</span></div>
+                    <div class="modal-meta-row"><span style="color:var(--text-muted);">Invoice Reference</span><span style="font-family:monospace; color:var(--text-main); font-weight:600;">${opts.reference || opts.paymentId}</span></div>
                     <div class="modal-meta-row"><span style="color:var(--text-muted);">Payable Amount</span><span style="color:var(--text-main); font-weight:700; font-size:1rem;">${formatRupiah(opts.totalAmount)}</span></div>
                     <div class="modal-meta-row"><span style="color:var(--text-muted);">Mode</span><span style="color:var(--text-main); font-weight:600;">${modeLabel}</span></div>
                     <div class="modal-meta-row"><span style="color:var(--text-muted);">Status</span><span style="color:var(--text-main);">Menunggu pembayaran - halaman ini memeriksa otomatis.</span></div>
@@ -4425,6 +4425,7 @@
                     title: 'Upgrade to ' + planName,
                     bodyText: 'Scan the QRIS code with any banking or e-wallet app. Subscription activates instantly upon settlement.',
                     paymentId: data.payment_id,
+                    reference: data.reference,
                     qrContent: data.qr_content,
                     hostedUrl: data.hosted_url,
                     totalAmount: data.total_amount,
@@ -4494,6 +4495,7 @@
                     title: 'Top-Up ' + formatRupiah(selectedTopupAmount),
                     bodyText: 'Scan the QRIS code with any banking or e-wallet app. Your wallet balance is credited automatically upon settlement.',
                     paymentId: data.payment_id,
+                    reference: data.reference,
                     qrContent: data.qr_content,
                     hostedUrl: data.hosted_url,
                     totalAmount: data.total_amount,

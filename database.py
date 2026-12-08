@@ -519,6 +519,9 @@ def _ensure_billing_tables(conn) -> None:
     conn.execute("CREATE TABLE IF NOT EXISTS wallet_ledger (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, kind TEXT NOT NULL, amount INTEGER NOT NULL, balance_after INTEGER NOT NULL, ref TEXT DEFAULT '', created_at TEXT DEFAULT '')")
     conn.execute("CREATE TABLE IF NOT EXISTS billing_payments (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, purpose TEXT NOT NULL, plan TEXT DEFAULT '', amount INTEGER NOT NULL, method TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', gateway_ref TEXT DEFAULT '', qr_content TEXT DEFAULT '', hosted_url TEXT DEFAULT '', total_amount INTEGER DEFAULT 0, created_at TEXT DEFAULT '', paid_at TEXT DEFAULT '')")
     conn.execute("CREATE TABLE IF NOT EXISTS tenant_subscriptions (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, plan TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active', started_at TEXT DEFAULT '', expires_at TEXT DEFAULT '', payment_id TEXT DEFAULT '', created_at TEXT DEFAULT '')")
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(billing_payments)").fetchall()]
+    if "reference" not in cols:
+        conn.execute("ALTER TABLE billing_payments ADD COLUMN reference TEXT DEFAULT ''")
 
 
 def _billing_now() -> str:
@@ -553,14 +556,26 @@ def get_wallet_balance(owner_id: str) -> int:
         conn.close()
 
 
+def _customer_reference(purpose: str, plan: str = "") -> str:
+    """Referensi ramah pelanggan untuk tampil di gateway & bukti bayar,
+    mis. PUSHDM-TOPUP-K7QX2M9P atau PUSHDM-SUB-NANO-K7QX2M9P."""
+    import secrets as _secrets
+    alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    code = "".join(_secrets.choice(alphabet) for _ in range(8))
+    if purpose == "subscription" and plan:
+        return f"PUSHDM-SUB-{plan.upper()}-{code}"
+    return f"PUSHDM-TOPUP-{code}"
+
+
 def create_billing_payment(owner_id, purpose, plan, amount, method) -> dict:
     pid = "inv_" + uuid.uuid4().hex[:16]
+    ref = _customer_reference(purpose, plan or "")
     conn = sqlite3.connect(PUSHCHAT_DB_PATH)
     try:
         _ensure_billing_tables(conn)
         conn.execute(
-            "INSERT INTO billing_payments (id, owner_id, purpose, plan, amount, method, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?)",
-            (pid, owner_id, purpose, plan or "", int(amount), method, _billing_now()),
+            "INSERT INTO billing_payments (id, owner_id, purpose, plan, amount, method, status, created_at, reference) VALUES (?, ?, ?, ?, ?, ?, 'pending', ?, ?)",
+            (pid, owner_id, purpose, plan or "", int(amount), method, _billing_now(), ref),
         )
         conn.commit()
     finally:
@@ -609,7 +624,9 @@ def find_payment_for_webhook(reference: str = "", gateway_ref: str = ""):
         _ensure_billing_tables(conn)
         row = None
         if reference:
-            row = conn.execute("SELECT * FROM billing_payments WHERE id = ?", (reference,)).fetchone()
+            row = conn.execute("SELECT * FROM billing_payments WHERE reference = ?", (reference,)).fetchone()
+            if row is None:
+                row = conn.execute("SELECT * FROM billing_payments WHERE id = ?", (reference,)).fetchone()
         if row is None and gateway_ref:
             row = conn.execute("SELECT * FROM billing_payments WHERE gateway_ref = ?", (gateway_ref,)).fetchone()
         return dict(row) if row else None

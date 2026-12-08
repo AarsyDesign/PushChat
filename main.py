@@ -1001,7 +1001,7 @@ def billing_topup(payload: BillingTopupPayload, request: Request):
         raise HTTPException(status_code=503, detail="gateway_unconfigured")
     payment = create_billing_payment(owner, "topup", "", amount, "qris")
     try:
-        gw = doit_client.create_qris_payment(amount, payment["id"], {"purpose": "topup", "app": "pushdm"})
+        gw = doit_client.create_qris_payment(amount, payment["reference"] or payment["id"], {"purpose": "topup", "app": "pushdm"})
     except Exception as e:
         set_billing_payment_status(payment["id"], "failed")
         raise HTTPException(status_code=502, detail=f"gateway_error: {e}")
@@ -1009,6 +1009,7 @@ def billing_topup(payload: BillingTopupPayload, request: Request):
     return {
         "status": "success",
         "payment_id": payment["id"],
+        "reference": payment["reference"],
         "qr_content": gw.get("qr_content"),
         "hosted_url": gw.get("hosted_url"),
         "total_amount": gw.get("total_amount") or amount,
@@ -1033,7 +1034,7 @@ def billing_subscribe(payload: BillingSubscribePayload, request: Request):
         raise HTTPException(status_code=503, detail="gateway_unconfigured")
     payment = create_billing_payment(owner, "subscription", plan, price, "qris")
     try:
-        gw = doit_client.create_qris_payment(price, payment["id"], {"purpose": "subscription", "plan": plan, "app": "pushdm"})
+        gw = doit_client.create_qris_payment(price, payment["reference"] or payment["id"], {"purpose": "subscription", "plan": plan, "app": "pushdm"})
     except Exception as e:
         set_billing_payment_status(payment["id"], "failed")
         raise HTTPException(status_code=502, detail=f"gateway_error: {e}")
@@ -1041,6 +1042,7 @@ def billing_subscribe(payload: BillingSubscribePayload, request: Request):
     return {
         "status": "success",
         "payment_id": payment["id"],
+        "reference": payment["reference"],
         "qr_content": gw.get("qr_content"),
         "hosted_url": gw.get("hosted_url"),
         "total_amount": gw.get("total_amount") or price,
@@ -1056,5 +1058,5 @@ def billing_payment_status(payment_id: str, request: Request):
         raise HTTPException(status_code=404, detail="Pembayaran tidak ditemukan.")
     return {
         "status": "success",
-        "payment": {k: pay[k] for k in ("id", "purpose", "plan", "amount", "method", "status", "created_at", "paid_at")},
+        "payment": {k: pay[k] for k in ("id", "reference", "purpose", "plan", "amount", "method", "status", "created_at", "paid_at")},
     }
