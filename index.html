@@ -4272,6 +4272,11 @@
         // --- Billing asli (Fase 2): dompet + QRIS Doit + langganan -----------
         let billingGatewayMode = 'unconfigured';
         let paymentPollTimer = null;
+        let qrisRegenerateFn = null;
+
+        function regenerateQRIS() {
+            if (qrisRegenerateFn) qrisRegenerateFn();
+        }
 
         function formatRupiah(n) {
             return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -4303,7 +4308,7 @@
                 const svg = targetEl.querySelector('svg');
                 if (svg) { svg.style.width = '200px'; svg.style.height = '200px'; }
             } catch (e) {
-                targetEl.innerHTML = '<div style="color:#B91C1C; font-size:0.8125rem;">Kode QRIS gagal digambar. Gunakan tombol halaman bayar di bawah.</div>';
+                targetEl.innerHTML = '<div style="color:#B91C1C; font-size:0.8125rem;">Kode QRIS gagal digambar. Tutup lalu coba lagi, atau buat kode baru.</div>';
             }
         }
 
@@ -4312,6 +4317,10 @@
             let tries = 0;
             paymentPollTimer = setInterval(async () => {
                 tries += 1;
+                if (tries === 170) {
+                    const row = document.getElementById('qris-expired-row');
+                    if (row) row.style.display = 'block';
+                }
                 const backdrop = document.getElementById('custom-modal-backdrop');
                 if (tries > 100 || !backdrop || !backdrop.classList.contains('open')) { stopPaymentPolling(); return; }
                 try {
@@ -4354,9 +4363,12 @@
                     <div class="modal-meta-row"><span style="color:var(--text-muted);">Mode</span><span style="color:var(--text-main); font-weight:600;">${modeLabel}</span></div>
                     <div class="modal-meta-row"><span style="color:var(--text-muted);">Status</span><span style="color:var(--text-main);">Menunggu pembayaran - halaman ini memeriksa otomatis.</span></div>
                 </div>
+                <div id="qris-expired-row" style="display:none; margin-top:12px; text-align:center;">
+                    <p class="modal-body-text" style="margin-bottom:8px;">Kode QR ini mungkin sudah kedaluwarsa (masa berlaku sekitar 10 menit) sementara tagihannya masih terbuka.</p>
+                    <button class="btn btn-primary" onclick="regenerateQRIS()" style="padding:8px 16px; font-size:0.8125rem;">Buat Kode QR Baru</button>
+                </div>
                 <div class="modal-actions-row">
                     <button class="btn btn-secondary" onclick="closeModal()" style="padding:8px 16px; font-size:0.8125rem;">Tutup</button>
-                    ${opts.hostedUrl ? `<a class="btn btn-primary" href="${opts.hostedUrl}" target="_blank" rel="noopener" style="padding:8px 16px; font-size:0.8125rem; text-decoration:none;">Buka Halaman Bayar</a>` : ''}
                 </div>
             `);
             const target = document.getElementById('qris-render-target');
@@ -4421,6 +4433,7 @@
                 if (resp.status === 503) { showGatewayUnconfiguredModal('Upgrade to ' + planName); return; }
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
                 const data = await resp.json();
+                qrisRegenerateFn = () => createSubscriptionQRIS(planName, priceInt);
                 showGatewayQRISModal({
                     title: 'Upgrade to ' + planName,
                     bodyText: 'Scan the QRIS code with any banking or e-wallet app. Subscription activates instantly upon settlement.',
@@ -4491,6 +4504,7 @@
                 if (resp.status === 503) { showGatewayUnconfiguredModal('Top-Up Workspace Wallet'); return; }
                 if (!resp.ok) throw new Error('HTTP ' + resp.status);
                 const data = await resp.json();
+                qrisRegenerateFn = () => createTopupQRIS();
                 showGatewayQRISModal({
                     title: 'Top-Up ' + formatRupiah(selectedTopupAmount),
                     bodyText: 'Scan the QRIS code with any banking or e-wallet app. Your wallet balance is credited automatically upon settlement.',
