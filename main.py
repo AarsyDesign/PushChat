@@ -1074,3 +1074,140 @@ def billing_payments_list(request: Request):
             for p in items
         ],
     }
+
+
+# --- Dokumen billing: statement & invoice (HTML siap cetak/PDF) --------------
+import html as _html
+from datetime import datetime as _dt
+
+
+def _rp(n) -> str:
+    return "Rp" + f"{int(n):,}".replace(",", ".")
+
+
+def _doc_date(iso: str) -> str:
+    try:
+        dt = _dt.strptime(iso, "%Y-%m-%dT%H:%M:%SZ")
+        return dt.strftime("%d %b %Y %H:%M") + " UTC"
+    except Exception:
+        return iso or "-"
+
+
+_DOC_CSS = """
+body { font-family: 'Segoe UI', Arial, sans-serif; color: #18181B; margin: 0; background: #F4F4F5; }
+.sheet { max-width: 780px; margin: 24px auto; background: #FFFFFF; padding: 40px 44px; border-radius: 10px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { width: 40px; height: 40px; background: #09090B; color: #FFF; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+.brand-name { font-size: 1.25rem; font-weight: 700; }
+.brand-sub { font-size: 0.75rem; color: #71717A; }
+h1.doc { font-size: 1.375rem; margin: 28px 0 4px 0; letter-spacing: 0.02em; }
+.doc-sub { color: #71717A; font-size: 0.8125rem; margin-bottom: 20px; }
+table.meta, table.items { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+table.meta td { padding: 5px 0; vertical-align: top; }
+table.meta td.k { color: #71717A; width: 170px; }
+table.items th { background: #09090B; color: #FFF; text-align: left; padding: 10px 12px; font-weight: 600; }
+table.items td { padding: 10px 12px; border-bottom: 1px solid #E4E4E7; }
+table.items tr.total td { border-bottom: none; border-top: 2px solid #09090B; font-weight: 700; font-size: 1rem; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.badge-paid { background: #DCFCE7; color: #15803D; }
+.badge-pending { background: #FEF3C7; color: #B45309; }
+.badge-failed { background: #FEE2E2; color: #B91C1C; }
+.note { margin-top: 22px; font-size: 0.8125rem; color: #71717A; line-height: 1.55; }
+.footer { margin-top: 34px; padding-top: 14px; border-top: 1px solid #E4E4E7; font-size: 0.75rem; color: #A1A1AA; display: flex; justify-content: space-between; }
+.print-btn { background: #09090B; color: #FFF; border: none; padding: 10px 18px; border-radius: 7px; font-size: 0.875rem; cursor: pointer; margin-bottom: 18px; }
+@media print { body { background: #FFF; } .sheet { box-shadow: none; margin: 0; border-radius: 0; } .no-print { display: none; } }
+"""
+
+
+def _doc_shell(title: str, body: str) -> str:
+    return f"""<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><title>{_html.escape(title)}</title><style>{_DOC_CSS}</style></head>
+<body><div class="sheet">
+<button class="print-btn no-print" onclick="window.print()">Cetak / Simpan PDF</button>
+<div class="brand"><div class="brand-mark">P</div><div><div class="brand-name">PushDM</div><div class="brand-sub">Aarsy Digital Media - pushdm.biz.id</div></div></div>
+{body}
+<div class="footer"><span>PushDM - Kelola semua sosmed di satu aplikasi</span><span>pushdm.biz.id</span></div>
+</div></body></html>"""
+
+
+def _status_badge(status: str) -> str:
+    label = {"paid": "LUNAS", "pending": "MENUNGGU PEMBAYARAN", "failed": "GAGAL"}.get(status, status.upper())
+    return f'<span class="badge badge-{status}">{label}</span>'
+
+
+def _describe_payment_id(p: dict) -> str:
+    if p["purpose"] == "topup":
+        return "Top-Up Saldo Dompet Workspace"
+    if p["purpose"] == "subscription":
+        return f"Langganan PushDM {p['plan']} (30 hari)"
+    return p["purpose"]
+
+
+@app.get("/api/v1/billing/invoices/{payment_id}", response_class=HTMLResponse)
+def billing_invoice_page(payment_id: str, request: Request):
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    pay = get_billing_payment(payment_id)
+    if not pay or pay["owner_id"] != payload["uid"]:
+        raise HTTPException(status_code=404, detail="Invoice tidak ditemukan.")
+    method_label = "Saldo Dompet Workspace" if pay["method"] == "wallet" else "QRIS"
+    sandbox_note = ""
+    if doit_client.gateway_mode() == "sandbox":
+        sandbox_note = '<p class="note"><strong>Dokumen lingkungan uji coba (sandbox).</strong> Tidak ada dana nyata yang berpindah dalam transaksi ini.</p>'
+    body = f"""
+<h1 class="doc">INVOICE</h1>
+<div class="doc-sub">Terima kasih atas pembayaran Anda.</div>
+<table class="meta">
+<tr><td class="k">Nomor Invoice</td><td><strong>{_html.escape(pay["reference"] or pay["id"])}</strong></td></tr>
+<tr><td class="k">Tanggal Terbit</td><td>{_doc_date(pay["created_at"])}</td></tr>
+<tr><td class="k">Tanggal Lunas</td><td>{_doc_date(pay["paid_at"]) if pay["paid_at"] else "-"}</td></tr>
+<tr><td class="k">Status</td><td>{_status_badge(pay["status"])}</td></tr>
+<tr><td class="k">Ditagihkan Kepada</td><td>{_html.escape(payload.get("name") or "-")}<br>{_html.escape(payload.get("email") or "")}</td></tr>
+<tr><td class="k">Metode Pembayaran</td><td>{method_label}</td></tr>
+</table>
+<table class="items" style="margin-top:22px;">
+<tr><th>Deskripsi</th><th style="text-align:right;">Jumlah</th></tr>
+<tr><td>{_html.escape(_describe_payment_id(pay))}</td><td style="text-align:right;">{_rp(pay["amount"])}</td></tr>
+<tr class="total"><td>Total</td><td style="text-align:right;">{_rp(pay["amount"])}</td></tr>
+</table>
+{sandbox_note}
+<p class="note">Simpan invoice ini sebagai bukti pembayaran. Untuk pertanyaan mengenai tagihan ini, hubungi aarsydesign@gmail.com dengan menyebut nomor invoice di atas.</p>
+"""
+    return _doc_shell(f"Invoice {pay['reference'] or pay['id']} - PushDM", body)
+
+
+@app.get("/api/v1/billing/statement", response_class=HTMLResponse)
+def billing_statement_page(request: Request):
+    payload = _read_session(request)
+    if not payload:
+        raise HTTPException(status_code=401, detail="Belum masuk.")
+    items = list_billing_payments(payload["uid"], limit=200)
+    rows = ""
+    total_paid = 0
+    for p in items:
+        if p["status"] == "paid":
+            total_paid += int(p["amount"])
+        method_label = "Dompet" if p["method"] == "wallet" else "QRIS"
+        rows += f"""<tr><td style="font-family:monospace;">{_html.escape(p["reference"] or p["id"])}</td><td>{_html.escape(_describe_payment_id(p))}</td><td>{method_label}</td><td>{_status_badge(p["status"])}</td><td>{_doc_date(p["created_at"])}</td><td style="text-align:right;">{_rp(p["amount"])}</td></tr>"""
+    if not items:
+        rows = '<tr><td colspan="6" style="text-align:center; color:#71717A;">Belum ada transaksi.</td></tr>'
+    sandbox_note = ""
+    if doit_client.gateway_mode() == "sandbox":
+        sandbox_note = '<p class="note"><strong>Laporan lingkungan uji coba (sandbox).</strong> Angka dalam laporan ini bukan transaksi dana nyata.</p>'
+    body = f"""
+<h1 class="doc">LAPORAN TRANSAKSI</h1>
+<div class="doc-sub">Ringkasan seluruh pembayaran akun Anda di PushDM.</div>
+<table class="meta">
+<tr><td class="k">Nama</td><td>{_html.escape(payload.get("name") or "-")}</td></tr>
+<tr><td class="k">Email</td><td>{_html.escape(payload.get("email") or "")}</td></tr>
+<tr><td class="k">Jumlah Transaksi</td><td>{len(items)}</td></tr>
+<tr><td class="k">Total Lunas</td><td><strong>{_rp(total_paid)}</strong></td></tr>
+</table>
+<table class="items" style="margin-top:22px;">
+<tr><th>Referensi</th><th>Deskripsi</th><th>Metode</th><th>Status</th><th>Tanggal</th><th style="text-align:right;">Jumlah</th></tr>
+{rows}
+</table>
+{sandbox_note}
+"""
+    return _doc_shell("Laporan Transaksi - PushDM", body)

@@ -3235,11 +3235,12 @@
                                     <th style="padding:10px 12px; font-weight:500;">Method</th>
                                     <th style="padding:10px 12px; font-weight:500;">Status</th>
                                     <th style="padding:10px 12px; font-weight:500;">Date</th>
+                                    <th style="padding:10px 12px; font-weight:500;">Invoice</th>
                                 </tr>
                             </thead>
                             <tbody id="billing-history-body">
                                 <tr>
-                                    <td colspan="6" style="padding:32px 12px; text-align:center; color:var(--text-muted);">
+                                    <td colspan="7" style="padding:32px 12px; text-align:center; color:var(--text-muted);">
                                         <div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div>
                                         <div style="font-size:0.75rem;">Invoices from top-up and subscription plans will appear here.</div>
                                     </td>
@@ -4342,7 +4343,7 @@
                 const data = await resp.json();
                 billingHistoryCache = data.payments || [];
                 if (!billingHistoryCache.length) {
-                    body.innerHTML = `<tr><td colspan="6" style="padding:32px 12px; text-align:center; color:var(--text-muted);"><div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div><div style="font-size:0.75rem;">Invoices from top-up and subscription plans will appear here.</div></td></tr>`;
+                    body.innerHTML = `<tr><td colspan="7" style="padding:32px 12px; text-align:center; color:var(--text-muted);"><div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div><div style="font-size:0.75rem;">Invoices from top-up and subscription plans will appear here.</div></td></tr>`;
                     return;
                 }
                 body.innerHTML = billingHistoryCache.map(p => {
@@ -4357,12 +4358,15 @@
                         <td style="padding:10px 12px; color:var(--text-muted);">${methodLabel}</td>
                         <td style="padding:10px 12px; color:${statusColor}; font-weight:600;">${statusLabel}</td>
                         <td style="padding:10px 12px; color:var(--text-muted);">${dateLabel}</td>
+                        <td style="padding:10px 12px;"><a href="/api/v1/billing/invoices/${p.id}" target="_blank" rel="noopener" style="color:var(--text-main); font-weight:600; text-decoration:underline;">PDF</a></td>
                     </tr>`;
                 }).join('');
             } catch (e) { /* riwayat belum bisa dimuat */ }
         }
 
         function exportBillingStatement() {
+            window.open('/api/v1/billing/statement', '_blank');
+            return;
             if (!billingHistoryCache.length) { showToast('No billing history to export yet.'); return; }
             const rows = [['Reference', 'Description', 'Amount (Rp)', 'Method', 'Status', 'Date']];
             billingHistoryCache.forEach(p => rows.push([p.reference || p.id, describePayment(p), p.amount, p.method === 'wallet' ? 'Wallet Balance' : 'QRIS', p.status, p.created_at]));
