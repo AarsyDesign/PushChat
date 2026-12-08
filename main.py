@@ -66,6 +66,7 @@ def serve_dashboard():
     return {"status": "ONLINE", "message": "Dashboard not found"}
 
 @app.get("/login")
+@app.get("/login.html")
 def serve_login():
     login_path = os.path.join(os.path.dirname(__file__), "login.html")
     if os.path.exists(login_path):
