@@ -3085,7 +3085,7 @@
                                 <span>Public Comment Auto-Reply</span>
                             </li>
                         </ul>
-                        <button class="btn btn-secondary" disabled style="width:100%; opacity:0.6; cursor:default; font-size:0.75rem; padding:8px;">
+                        <button class="btn btn-secondary" id="plan-btn-micron" disabled style="width:100%; opacity:0.6; cursor:default; font-size:0.75rem; padding:8px;">
                             Active Current Plan
                         </button>
                     </div>
@@ -3126,7 +3126,7 @@
                                 <span>Basic Content Planner (30 scheduled posts / mo)</span>
                             </li>
                         </ul>
-                        <button class="btn btn-secondary" onclick="openSubscriptionQRISModal('Nano', 19000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                        <button class="btn btn-secondary" id="plan-btn-nano" onclick="openSubscriptionQRISModal('Nano', 19000)" style="width:100%; font-size:0.75rem; padding:8px;">
                             Upgrade (Rp 19.000)
                         </button>
                     </div>
@@ -3170,7 +3170,7 @@
                                 <span>Full API & MCP Access</span>
                             </li>
                         </ul>
-                        <button class="btn btn-primary" onclick="openSubscriptionQRISModal('Mega', 49000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                        <button class="btn btn-primary" id="plan-btn-mega" onclick="openSubscriptionQRISModal('Mega', 49000)" style="width:100%; font-size:0.75rem; padding:8px;">
                             Upgrade (Rp 49.000)
                         </button>
                     </div>
@@ -3207,7 +3207,7 @@
                                 <span>Priority Support</span>
                             </li>
                         </ul>
-                        <button class="btn btn-secondary" onclick="openSubscriptionQRISModal('Gigantic', 149000)" style="width:100%; font-size:0.75rem; padding:8px;">
+                        <button class="btn btn-secondary" id="plan-btn-gigantic" onclick="openSubscriptionQRISModal('Gigantic', 149000)" style="width:100%; font-size:0.75rem; padding:8px;">
                             Subscribe (Rp 149.000)
                         </button>
                     </div>
@@ -3220,7 +3220,7 @@
                             <h4 style="font-size:0.9375rem; font-weight:600; color:var(--text-main); margin:0 0 4px 0;">Prepaid Invoicing & Renewal History</h4>
                             <p style="font-size:0.8125rem; color:var(--text-muted); margin:0;">Real-time settlement logs powered by Bank Indonesia National Standard QRIS.</p>
                         </div>
-                        <button class="btn-export" onclick="showToast('Exporting transaction history statement...')">
+                        <button class="btn-export" onclick="exportBillingStatement()">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                             Export Statement
                         </button>
@@ -3237,7 +3237,7 @@
                                     <th style="padding:10px 12px; font-weight:500;">Date</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="billing-history-body">
                                 <tr>
                                     <td colspan="6" style="padding:32px 12px; text-align:center; color:var(--text-muted);">
                                         <div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div>
@@ -4291,7 +4291,97 @@
                 billingGatewayMode = data.gateway_mode || 'unconfigured';
                 const balEl = document.getElementById('wallet-balance-val');
                 if (balEl) balEl.textContent = formatRupiah(currentWalletBalance);
+                applyPlanState(data);
+                loadBillingHistory();
             } catch (e) { /* billing belum bisa dimuat */ }
+        }
+
+        const PLAN_ORDER = { Micron: 0, Nano: 1, Mega: 2, Gigantic: 3 };
+
+        function applyPlanState(data) {
+            const current = data.plan || 'Micron';
+            const prices = data.plans || {};
+            const expiry = data.plan_expires_at ? new Date(data.plan_expires_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+            ['Micron', 'Nano', 'Mega', 'Gigantic'].forEach(plan => {
+                const btn = document.getElementById('plan-btn-' + plan.toLowerCase());
+                if (!btn) return;
+                if (plan === current) {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'default';
+                    btn.textContent = 'Active Current Plan' + (expiry && plan !== 'Micron' ? ' · until ' + expiry : '');
+                } else if (plan === 'Micron') {
+                    btn.disabled = true;
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'default';
+                    btn.textContent = 'Free Tier';
+                } else {
+                    btn.disabled = false;
+                    btn.style.opacity = '';
+                    btn.style.cursor = '';
+                    const label = PLAN_ORDER[plan] > PLAN_ORDER[current] ? 'Upgrade' : 'Downgrade';
+                    btn.textContent = label + ' (' + formatRupiah(prices[plan]) + ')';
+                }
+            });
+        }
+
+        let billingHistoryCache = [];
+
+        function describePayment(p) {
+            if (p.purpose === 'topup') return 'Top-Up Workspace Wallet';
+            if (p.purpose === 'subscription') return 'Subscription - ' + p.plan + ' (30 days)';
+            return p.purpose;
+        }
+
+        async function loadBillingHistory() {
+            const body = document.getElementById('billing-history-body');
+            if (!body) return;
+            try {
+                const resp = await fetch('/api/v1/billing/payments');
+                if (!resp.ok) return;
+                const data = await resp.json();
+                billingHistoryCache = data.payments || [];
+                if (!billingHistoryCache.length) {
+                    body.innerHTML = `<tr><td colspan="6" style="padding:32px 12px; text-align:center; color:var(--text-muted);"><div style="font-size:0.8125rem; font-weight:500; color:var(--text-main); margin-bottom:2px;">No Billing History</div><div style="font-size:0.75rem;">Invoices from top-up and subscription plans will appear here.</div></td></tr>`;
+                    return;
+                }
+                body.innerHTML = billingHistoryCache.map(p => {
+                    const statusColor = p.status === 'paid' ? '#15803D' : (p.status === 'pending' ? '#B45309' : '#B91C1C');
+                    const statusLabel = p.status === 'paid' ? 'Paid' : (p.status === 'pending' ? 'Pending' : 'Failed');
+                    const methodLabel = p.method === 'wallet' ? 'Wallet Balance' : 'QRIS';
+                    const dateLabel = new Date(p.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    return `<tr style="border-bottom:1px solid var(--border-color);">
+                        <td style="padding:10px 12px; font-family:monospace; font-weight:600; color:var(--text-main);">${p.reference || p.id}</td>
+                        <td style="padding:10px 12px; color:var(--text-main);">${describePayment(p)}</td>
+                        <td style="padding:10px 12px; color:var(--text-main); font-weight:600;">${formatRupiah(p.amount)}</td>
+                        <td style="padding:10px 12px; color:var(--text-muted);">${methodLabel}</td>
+                        <td style="padding:10px 12px; color:${statusColor}; font-weight:600;">${statusLabel}</td>
+                        <td style="padding:10px 12px; color:var(--text-muted);">${dateLabel}</td>
+                    </tr>`;
+                }).join('');
+            } catch (e) { /* riwayat belum bisa dimuat */ }
+        }
+
+        function exportBillingStatement() {
+            if (!billingHistoryCache.length) { showToast('No billing history to export yet.'); return; }
+            const rows = [['Reference', 'Description', 'Amount (Rp)', 'Method', 'Status', 'Date']];
+            billingHistoryCache.forEach(p => rows.push([p.reference || p.id, describePayment(p), p.amount, p.method === 'wallet' ? 'Wallet Balance' : 'QRIS', p.status, p.created_at]));
+            const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'pushdm-statement.csv';
+            a.click();
+            URL.revokeObjectURL(a.href);
+            showToast('Statement exported.');
+        }
+
+        function onCustomTopupInput(el) {
+            const val = parseInt(el.value, 10);
+            if (!isNaN(val) && val > 0) {
+                selectedTopupAmount = val;
+                document.querySelectorAll('.topup-chip').forEach(c => { c.classList.remove('btn-primary'); c.classList.add('btn-secondary'); });
+            }
         }
 
         function stopPaymentPolling() {
@@ -4470,6 +4560,8 @@
         let selectedTopupAmount = 50000;
         function selectTopupAmount(amount, el) {
             selectedTopupAmount = amount;
+            const custom = document.getElementById('topup-custom-amount');
+            if (custom) custom.value = '';
             document.querySelectorAll('.topup-chip').forEach(c => { c.classList.remove('btn-primary'); c.classList.add('btn-secondary'); });
             if (el) { el.classList.remove('btn-secondary'); el.classList.add('btn-primary'); }
         }
@@ -4477,7 +4569,7 @@
         function openTopupModal(mode = 'sandbox') {
             refreshBillingState();
             const chips = [25000, 50000, 100000, 250000].map(a =>
-                `<button class="btn ${a === 50000 ? 'btn-primary' : 'btn-secondary'} topup-chip" style="padding:8px 10px; font-size:0.8125rem;" onclick="selectTopupAmount(${a}, this)">${formatRupiah(a)}</button>`
+                `<button class="btn ${a === 50000 ? 'btn-primary' : 'btn-secondary'} topup-chip" style="flex:1; padding:8px 6px; font-size:0.8125rem;" onclick="selectTopupAmount(${a}, this)">${formatRupiah(a)}</button>`
             ).join('');
             openModal(`
                 <div class="modal-top-row">
@@ -4489,14 +4581,19 @@
                     </button>
                 </div>
                 <h3 class="modal-title">Top-Up Workspace Wallet</h3>
-                <p class="modal-body-text">Choose an amount, then pay with a real QRIS charge from the payment gateway. Your wallet is credited automatically once the payment settles.</p>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">${chips}</div>
+                <p class="modal-body-text">Top up any amount in multiples of Rp 1.000, then pay with a real QRIS charge from the payment gateway. Your wallet is credited automatically once the payment settles.</p>
+                <div style="display:flex; gap:8px; margin-bottom:10px;">${chips}</div>
+                <input type="number" id="topup-custom-amount" min="1000" step="1000" placeholder="Atau ketik nominal sendiri (kelipatan Rp 1.000)" oninput="onCustomTopupInput(this)" style="width:100%; box-sizing:border-box; padding:10px; font-size:0.875rem; border:1px solid var(--border-color); border-radius:6px; background:var(--bg-surface); color:var(--text-main); margin-bottom:16px;">
                 <button class="btn btn-primary" id="topup-create-btn" style="width:100%; padding:10px; font-size:0.875rem;" onclick="createTopupQRIS()">Create QRIS Code</button>
                 <p class="modal-body-text" style="margin-top:10px; font-size:0.75rem;">Sandbox mode: no real money moves. Settle the charge from the gateway portal to watch the balance arrive.</p>
             `);
         }
 
         async function createTopupQRIS() {
+            if (!selectedTopupAmount || selectedTopupAmount < 1000 || selectedTopupAmount % 1000 !== 0) {
+                showToast('Nominal top-up harus kelipatan Rp 1.000.');
+                return;
+            }
             const btn = document.getElementById('topup-create-btn');
             if (btn) { btn.disabled = true; btn.textContent = 'Creating...'; }
             try {

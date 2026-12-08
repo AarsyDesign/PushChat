@@ -720,3 +720,17 @@ def get_billing_state(owner_id: str) -> dict:
         }
     finally:
         conn.close()
+
+
+def list_billing_payments(owner_id: str, limit: int = 50) -> list:
+    conn = sqlite3.connect(PUSHCHAT_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        _ensure_billing_tables(conn)
+        rows = conn.execute(
+            "SELECT * FROM billing_payments WHERE owner_id = ? ORDER BY created_at DESC, rowid DESC LIMIT ?",
+            (owner_id, int(limit)),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()

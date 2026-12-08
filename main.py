@@ -33,6 +33,7 @@ from database import (
     find_payment_for_webhook,
     mark_payment_paid,
     pay_subscription_with_wallet,
+    list_billing_payments,
     BILLING_PLANS
 )
 
@@ -995,8 +996,8 @@ def billing_state(request: Request):
 def billing_topup(payload: BillingTopupPayload, request: Request):
     owner = _billing_owner(request)
     amount = int(payload.amount)
-    if amount < 10000 or amount > 5000000:
-        raise HTTPException(status_code=400, detail="Nominal top-up di luar batas (Rp10.000 - Rp5.000.000).")
+    if amount < 1000 or amount > 10000000 or amount % 1000 != 0:
+        raise HTTPException(status_code=400, detail="Nominal top-up harus kelipatan Rp1.000 (minimum Rp1.000, maksimum Rp10.000.000).")
     if doit_client.gateway_mode() == "unconfigured":
         raise HTTPException(status_code=503, detail="gateway_unconfigured")
     payment = create_billing_payment(owner, "topup", "", amount, "qris")
@@ -1059,4 +1060,17 @@ def billing_payment_status(payment_id: str, request: Request):
     return {
         "status": "success",
         "payment": {k: pay[k] for k in ("id", "reference", "purpose", "plan", "amount", "method", "status", "created_at", "paid_at")},
+    }
+
+
+@app.get("/api/v1/billing/payments")
+def billing_payments_list(request: Request):
+    owner = _billing_owner(request)
+    items = list_billing_payments(owner)
+    return {
+        "status": "success",
+        "payments": [
+            {k: p[k] for k in ("id", "reference", "purpose", "plan", "amount", "method", "status", "created_at", "paid_at")}
+            for p in items
+        ],
     }
